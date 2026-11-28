@@ -23,8 +23,7 @@ final class RabbitMQPublisher implements EventPublisherInterface
         private readonly string $user,
         private readonly string $password,
         private readonly string $vhost = '/'
-    ) {
-    }
+    ) {}
 
     public function publish(string $queue, array $payload): void
     {

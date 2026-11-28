@@ -10,7 +10,7 @@ use App\Http\Responses\ErrorApiResponse;
 
 /**
  * Has API Responses Trait
- * 
+ *
  * Standardizes API response format across all controllers
  * Implements consistent response structure
  */
@@ -64,7 +64,7 @@ trait HasApiResponses
         return response()->json([
             'success' => false,
             'message' => $message,
-            'errors' => $errors
+            'errors' => $errors,
         ], 422);
     }
 
@@ -114,7 +114,7 @@ trait HasApiResponses
     protected function collectionResponse($collection, $resourceClass = null): JsonResponse
     {
         $data = $resourceClass ? $resourceClass::collection($collection) : $collection;
-        
+
         return $this->successResponse($data);
     }
 
@@ -124,7 +124,7 @@ trait HasApiResponses
     protected function resourceResponse($resource, $resourceClass = null): JsonResponse
     {
         $data = $resourceClass ? new $resourceClass($resource) : $resource;
-        
+
         return $this->successResponse($data);
     }
 }

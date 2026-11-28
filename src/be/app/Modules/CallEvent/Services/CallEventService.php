@@ -16,8 +16,7 @@ final class CallEventService
     public function __construct(
         private readonly CallEventRepositoryInterface $repository,
         private readonly EventPublisherInterface $publisher
-    ) {
-    }
+    ) {}
 
     public function handleCallEvent(CallEventDTO $dto): void
     {

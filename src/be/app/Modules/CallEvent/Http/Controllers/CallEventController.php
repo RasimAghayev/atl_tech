@@ -18,8 +18,7 @@ class CallEventController extends Controller
 {
     public function __construct(
         private readonly CallEventService $service
-    ) {
-    }
+    ) {}
 
     #[OA\Post(
         path: '/api/v1/call-events',

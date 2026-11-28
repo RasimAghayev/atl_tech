@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * Base Resource
- * 
+ *
  * Provides common resource functionality and consistent data structure
  */
 abstract class BaseResource extends JsonResource
@@ -51,8 +50,8 @@ abstract class BaseResource extends JsonResource
     {
         return [
             'amount' => (float) $amount,
-            'formatted' => number_format((float) $amount, 2, '.', ',') . ' ' . $currency,
-            'currency' => $currency
+            'formatted' => number_format((float) $amount, 2, '.', ',').' '.$currency,
+            'currency' => $currency,
         ];
     }
 
@@ -63,7 +62,7 @@ abstract class BaseResource extends JsonResource
     {
         return [
             'value' => (float) $percentage,
-            'formatted' => number_format((float) $percentage, 2) . '%'
+            'formatted' => number_format((float) $percentage, 2).'%',
         ];
     }
 
@@ -89,7 +88,7 @@ abstract class BaseResource extends JsonResource
 
         return [
             'value' => $enum->value,
-            'label' => $enum->getLabel() ?? $enum->name ?? $enum->value
+            'label' => $enum->getLabel() ?? $enum->name ?? $enum->value,
         ];
     }
 
@@ -109,7 +108,7 @@ abstract class BaseResource extends JsonResource
         return [
             'value' => $status,
             'label' => $statusMap[$status]['label'] ?? 'Unknown',
-            'color' => $statusMap[$status]['color'] ?? 'gray'
+            'color' => $statusMap[$status]['color'] ?? 'gray',
         ];
     }
 }

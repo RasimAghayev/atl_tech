@@ -9,7 +9,7 @@ use Illuminate\Http\Resources\Json\ResourceCollection;
 
 /**
  * Base Collection
- * 
+ *
  * Provides consistent collection response structure
  */
 abstract class BaseCollection extends ResourceCollection

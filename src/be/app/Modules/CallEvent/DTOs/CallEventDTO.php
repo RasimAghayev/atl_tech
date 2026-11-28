@@ -16,8 +16,7 @@ final readonly class CallEventDTO
         public CallEventTypeEnum $eventType,
         public Carbon $timestamp,
         public ?int $duration = null
-    ) {
-    }
+    ) {}
 
     public static function fromArray(array $data): self
     {

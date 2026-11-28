@@ -9,6 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Tests\Traits\CreatesApplication;
 use Tests\Traits\DatabaseHelpers;
+use App\Models\User;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -46,9 +47,9 @@ abstract class TestCase extends BaseTestCase
     /**
      * Create test user
      */
-    protected function createTestUser(array $attributes = []): \App\Models\User
+    protected function createTestUser(array $attributes = []): User
     {
-        return \App\Models\User::factory()->create($attributes);
+        return User::factory()->create($attributes);
     }
 
     /**
