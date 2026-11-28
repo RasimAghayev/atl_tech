@@ -21,7 +21,7 @@ trait HasApiResponses
      */
     protected function successResponse($data = null, string $message = 'Success', int $statusCode = 200): SuccessApiResponse
     {
-        return SuccessApiResponse::make($data, $statusCode, $message);
+        return SuccessApiResponse::make($data, $statusCode);
     }
 
     /**

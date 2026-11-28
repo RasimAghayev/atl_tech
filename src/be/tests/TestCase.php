@@ -39,7 +39,7 @@ abstract class TestCase extends BaseTestCase
      */
     protected function actingAsUser($user = null): static
     {
-        $user = $user ?? $this->createTestUser();
+        $user ??= $this->createTestUser();
 
         return $this->actingAs($user);
     }
@@ -57,7 +57,7 @@ abstract class TestCase extends BaseTestCase
      */
     protected function assertJsonResponseStructure(array $structure, $response = null): void
     {
-        $response = $response ?? $this->response;
+        $response ??= $this->response;
         $response->assertJsonStructure($structure);
     }
 

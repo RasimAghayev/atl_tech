@@ -11,10 +11,4 @@ parameters:
     checkDynamicProperties: false
     
     # Laravel specific ignores
-    ignoreErrors:
-        - '#Call to an undefined method Illuminate\\Database\\Eloquent\\Builder#'
-        - '#Access to an undefined property Illuminate\\Database\\Eloquent\\Model#'
-        - '#Call to an undefined method Illuminate\\Contracts\\Auth\\Authenticatable#'
-        - '#Cannot call method .* on .* \| null#'
-        - identifier: missingType.iterableValue
-        - identifier: missingType.generics
+    ignoreErrors: []

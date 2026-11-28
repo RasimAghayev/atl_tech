@@ -30,11 +30,9 @@ trait BaseEnumTrait
      */
     public static function toArray(): array
     {
-        return array_map(static function (self $type) {
-            return [
-                'value' => $type->value,
-                'label' => method_exists($type, 'label') ? $type->label() : $type->name,
-            ];
-        }, self::cases());
+        return array_map(static fn (self $type) => [
+            'value' => $type->value,
+            'label' => method_exists($type, 'label') ? $type->label() : $type->name,
+        ], self::cases());
     }
 }
