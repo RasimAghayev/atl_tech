@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
       - name: Build test image
         run: docker build --target test -f server/php/Dockerfile -t atl_tech-php-test:${{ github.sha }} .
       - name: Run Pint
@@ -32,7 +32,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
       - name: Build test image
         run: docker build --target test -f server/php/Dockerfile -t atl_tech-php-test:${{ github.sha }} .
       - name: Run PHPStan
@@ -44,7 +44,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
       - name: Build test image
         run: docker build --target test -f server/php/Dockerfile -t atl_tech-php-test:${{ github.sha }} .
       - name: Run Rector
@@ -56,7 +56,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
       - name: Build test image
         run: docker build --target test -f server/php/Dockerfile -t atl_tech-php-test:${{ github.sha }} .
       - name: Run PHPCS
@@ -79,7 +79,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
       - name: Build test image (this IS the test gate)
         run: docker build --target test -f server/php/Dockerfile -t atl_tech-php-test:${{ github.sha }} .
       - name: Verify tests passed in build
@@ -93,7 +93,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
       - name: Build runtime image
         run: docker build --target runtime -f server/php/Dockerfile -t ghcr.io/rasimaghayev/atl_tech:${{ github.sha }} .
 
@@ -129,7 +129,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
       - name: Build test image
         run: docker build --target test -f server/php/Dockerfile -t atl_tech-php-test:${{ github.sha }} .
       - name: Run integration tests
