@@ -3,7 +3,7 @@
     <description>ATLTechCallCenterAPI PHP Coding Standards</description>
 
     <!-- Files to check -->
-    <file>App/</file>
+    <file>app/</file>
     <file>tests/</file>
     <file>database/</file>
 
