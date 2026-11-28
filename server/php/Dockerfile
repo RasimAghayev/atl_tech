@@ -26,6 +26,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         bcmath \
         gd \
         zip \
+        sockets \
         pdo_pgsql \
         opcache && \
     docker-php-ext-configure pgsql --with-pgsql=/usr/local/pgsql && \
@@ -34,8 +35,19 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     # Composer-i quraşdırırıq
     curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
 
+# Test Stage
+FROM build AS test
+
+WORKDIR /var/www/html/be
+COPY --chown=www-data:www-data ./src/be /var/www/html/be
+RUN composer install --optimize-autoloader --no-interaction && \
+    composer clear-cache
+
+USER www-data
+CMD ["vendor/bin/phpunit", "--configuration", "phpunit.xml"]
+
 # Runtime Stage
-FROM php:${PHP_VERSION}-fpm
+FROM php:${PHP_VERSION}-fpm AS runtime
 
 # Faylları build mərhələsindən kopyalayırıq
 COPY --from=build /usr/local/bin/composer /usr/local/bin/composer
@@ -66,6 +78,7 @@ RUN docker-php-ext-enable \
     bcmath \
     gd \
     zip \
+    sockets \
     pdo_pgsql \
     opcache
 

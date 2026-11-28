@@ -7,7 +7,6 @@ namespace Tests;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
-use Illuminate\Support\Facades\DB;
 use Tests\Traits\CreatesApplication;
 use Tests\Traits\DatabaseHelpers;
 
@@ -32,13 +31,6 @@ abstract class TestCase extends BaseTestCase
         // Set up faker locale
         $this->faker = $this->faker();
         $this->faker->locale = 'en_US';
-    }
-
-    protected function tearDown(): void
-    {
-        // Clean up after test
-        DB::disconnect();
-        parent::tearDown();
     }
 
     /**
