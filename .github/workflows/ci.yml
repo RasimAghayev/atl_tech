@@ -1,0 +1,219 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [test, preview, main]
+  push:
+    branches: [test, preview, main]
+
+permissions:
+  contents: read
+
+env:
+  COMPOSER_CACHE_DIR: /tmp/composer-cache
+
+jobs:
+  # ---- Fast, parallel quality checks ----
+  lint:
+    name: Lint (Pint)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Build test image
+        run: docker build --target test -f server/php/Dockerfile -t atl_tech-php-test:${{ github.sha }} .
+      - name: Run Pint
+        run: docker run --rm atl_tech-php-test:${{ github.sha }} vendor/bin/pint --test
+
+  phpstan:
+    name: Static Analysis (PHPStan)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Build test image
+        run: docker build --target test -f server/php/Dockerfile -t atl_tech-php-test:${{ github.sha }} .
+      - name: Run PHPStan
+        run: docker run --rm atl_tech-php-test:${{ github.sha }} vendor/bin/phpstan analyse --memory-limit=2G
+
+  rector:
+    name: Code Quality (Rector dry-run)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Build test image
+        run: docker build --target test -f server/php/Dockerfile -t atl_tech-php-test:${{ github.sha }} .
+      - name: Run Rector
+        run: docker run --rm atl_tech-php-test:${{ github.sha }} vendor/bin/rector process --dry-run
+
+  phpcs:
+    name: Code Style (PHPCS)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Build test image
+        run: docker build --target test -f server/php/Dockerfile -t atl_tech-php-test:${{ github.sha }} .
+      - name: Run PHPCS
+        run: docker run --rm atl_tech-php-test:${{ github.sha }} vendor/bin/phpcs
+
+  secret-scan:
+    name: Secret Scan (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+
+  # ---- Test suite (runs after quality gates pass) ----
+  test:
+    name: Test Suite (SQLite)
+    needs: [lint, phpstan, rector, phpcs, secret-scan]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Build test image (this IS the test gate)
+        run: docker build --target test -f server/php/Dockerfile -t atl_tech-php-test:${{ github.sha }} .
+      - name: Verify tests passed in build
+        run: echo "Build succeeded → tests passed"
+
+  # ---- Build runtime image ----
+  build-runtime:
+    name: Build Runtime Image
+    needs: [test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Build runtime image
+        run: docker build --target runtime -f server/php/Dockerfile -t ghcr.io/rasimaghayev/atl_tech:${{ github.sha }} .
+
+  # ---- Integration tests (Postgres, requires services) ----
+  test-integration:
+    name: Integration Tests (Postgres)
+    needs: [test]
+    runs-on: ubuntu-latest
+    services:
+      pgsql:
+        image: postgres:19-alpine
+        env:
+          POSTGRES_DB: atltechcallcenterapi_db
+          POSTGRES_USER: atltechcallcenterapi_user
+          POSTGRES_PASSWORD: secure_password
+        ports: [5432:5432]
+        options: >-
+          --health-cmd="pg_isready -U atltechcallcenterapi_user -d atltechcallcenterapi_db"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+      rabbitmq:
+        image: rabbitmq:4.4-management-alpine
+        env:
+          RABBITMQ_DEFAULT_USER: guest
+          RABBITMQ_DEFAULT_PASS: guest
+        ports: [5672:5672, 15672:15672]
+        options: >-
+          --health-cmd="rabbitmq-diagnostics ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Build test image
+        run: docker build --target test -f server/php/Dockerfile -t atl_tech-php-test:${{ github.sha }} .
+      - name: Run integration tests
+        env:
+          DB_CONNECTION: pgsql
+          DB_HOST: localhost
+          DB_PORT: 5432
+          DB_DATABASE: atltechcallcenterapi_db
+          DB_USERNAME: atltechcallcenterapi_user
+          DB_PASSWORD: secure_password
+        run: |
+          docker run --rm --network host \
+            -e DB_CONNECTION=pgsql \
+            -e DB_HOST=localhost \
+            -e DB_PORT=5432 \
+            -e DB_DATABASE=atltechcallcenterapi_db \
+            -e DB_USERNAME=atltechcallcenterapi_user \
+            -e DB_PASSWORD=secure_password \
+            atl_tech-php-test:${{ github.sha }} \
+            vendor/bin/phpunit --configuration phpunit.xml --testsuite=Feature --filter=OutboxRepositoryPostgresConcurrencyTest
+
+  # ---- Security scans ----
+  trivy:
+    name: Container Scan (Trivy)
+    needs: [build-runtime]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build runtime image
+        run: docker build --target runtime -f server/php/Dockerfile -t ghcr.io/rasimaghayev/atl_tech:${{ github.sha }} .
+      - uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: ghcr.io/rasimaghayev/atl_tech:${{ github.sha }}
+          format: sarif
+          output: trivy-results.sarif
+          severity: HIGH,CRITICAL
+      - uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy-results.sarif
+
+  dependency-review:
+    name: Dependency Review
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
+
+  # ---- Promotion gates (manual approval required) ----
+  promote-test-to-preview:
+    name: Promote test → preview
+    needs: [test, test-integration, trivy, dependency-review]
+    if: github.ref == 'refs/heads/test' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: preview
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Merge test into preview
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git fetch origin preview
+          git checkout preview
+          git merge origin/test --no-ff -m "chore: promote test → preview [skip ci]"
+          git push origin preview
+
+  promote-preview-to-main:
+    name: Promote preview → main
+    needs: [promote-test-to-preview]
+    if: github.ref == 'refs/heads/preview' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Merge preview into main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git checkout main
+          git merge origin/preview --no-ff -m "chore: promote preview → main [skip ci]"
+          git push origin main
