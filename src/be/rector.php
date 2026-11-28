@@ -45,10 +45,4 @@ return static function (RectorConfig $rectorConfig): void {
 
     // Parallel processing
     $rectorConfig->parallel();
-
-    // Import names
-    $rectorConfig->importNames();
-
-    // Import short classes
-    $rectorConfig->importShortClasses();
 };

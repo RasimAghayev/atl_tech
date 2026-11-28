@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * Base Resource
  *
  * Provides common resource functionality and consistent data structure
+ *
+ * @mixin Model
  */
 abstract class BaseResource extends JsonResource
 {

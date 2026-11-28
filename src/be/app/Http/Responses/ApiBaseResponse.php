@@ -91,7 +91,7 @@ abstract class ApiBaseResponse extends Response implements Responsable
     /**
      * Get response status code
      */
-    public function getStatusCode(): int
+    public function getResponseStatusCode(): int
     {
         return $this->code ?? $this->defaultResponseCode();
     }

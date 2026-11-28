@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests;
 
+use Illuminate\Testing\TestResponse;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Tests\Traits\CreatesApplication;
 use Tests\Traits\DatabaseHelpers;
-use App\Models\User;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -17,6 +17,11 @@ abstract class TestCase extends BaseTestCase
     use DatabaseHelpers;
     use RefreshDatabase;
     use WithFaker;
+
+    /**
+     * @var TestResponse|null
+     */
+    protected $response;
 
     protected function setUp(): void
     {
@@ -32,24 +37,6 @@ abstract class TestCase extends BaseTestCase
         // Set up faker locale
         $this->faker = $this->faker();
         $this->faker->locale = 'en_US';
-    }
-
-    /**
-     * Create authenticated user for testing
-     */
-    protected function actingAsUser($user = null): static
-    {
-        $user ??= $this->createTestUser();
-
-        return $this->actingAs($user);
-    }
-
-    /**
-     * Create test user
-     */
-    protected function createTestUser(array $attributes = []): User
-    {
-        return User::factory()->create($attributes);
     }
 
     /**
