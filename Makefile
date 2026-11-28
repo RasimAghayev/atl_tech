@@ -92,7 +92,12 @@ composer-update:
 
 ## Run PHP tests
 test:
-	docker compose exec php ./vendor/bin/phpunit --configuration phpunit.xml
+	docker build --target test -f server/php/Dockerfile -t atl_tech-php-test:local .
+	docker run --rm \
+		-e DB_CONNECTION=sqlite \
+		-e DB_DATABASE=:memory: \
+		atl_tech-php-test:local \
+		vendor/bin/phpunit --configuration phpunit.xml
 
 ## Run Laravel Pint (PHP CS Fixer)
 cs-fix:

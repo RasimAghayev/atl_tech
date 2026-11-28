@@ -17,6 +17,7 @@ jobs:
   lint:
     name: Lint (Pint)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Set up Docker Buildx
@@ -29,6 +30,7 @@ jobs:
   phpstan:
     name: Static Analysis (PHPStan)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Set up Docker Buildx
@@ -41,6 +43,7 @@ jobs:
   rector:
     name: Code Quality (Rector dry-run)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Set up Docker Buildx
@@ -53,6 +56,7 @@ jobs:
   phpcs:
     name: Code Style (PHPCS)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Set up Docker Buildx
@@ -65,6 +69,7 @@ jobs:
   secret-scan:
     name: Secret Scan (gitleaks)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -75,9 +80,42 @@ jobs:
 
   # ---- Test suite (runs after quality gates pass) ----
   test:
-    name: Test Suite (SQLite)
+    name: Test Suite
     needs: [lint, phpstan, rector, phpcs, secret-scan]
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      pgsql:
+        image: postgres:18.7-alpine
+        env:
+          POSTGRES_DB: atltechcallcenterapi_db
+          POSTGRES_USER: atltechcallcenterapi_user
+          POSTGRES_PASSWORD: secure_password
+        ports: [5432:5432]
+        options: >-
+          --health-cmd="pg_isready -U atltechcallcenterapi_user -d atltechcallcenterapi_db"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+      redis:
+        image: redis:8-alpine
+        ports: [6379:6379]
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+      rabbitmq:
+        image: rabbitmq:4.4-management-alpine
+        env:
+          RABBITMQ_DEFAULT_USER: guest
+          RABBITMQ_DEFAULT_PASS: guest
+        ports: [5672:5672, 15672:15672]
+        options: >-
+          --health-cmd="rabbitmq-diagnostics ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Set up Docker Buildx
@@ -85,28 +123,29 @@ jobs:
       - name: Build test image
         run: docker build --target test -f server/php/Dockerfile -t atl_tech-php-test:${{ github.sha }} .
       - name: Run test suite
-        run: docker run --rm atl_tech-php-test:${{ github.sha }}
-
-  # ---- Build runtime image ----
-  build-runtime:
-    name: Build Runtime Image
-    needs: [test]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
-      - name: Build runtime image
-        run: docker build --target runtime -f server/php/Dockerfile -t ghcr.io/rasimaghayev/atl_tech:${{ github.sha }} .
+        run: docker run --rm --network host \
+          -e DB_CONNECTION=pgsql \
+          -e DB_HOST=localhost \
+          -e DB_PORT=5432 \
+          -e DB_DATABASE=atltechcallcenterapi_db \
+          -e DB_USERNAME=atltechcallcenterapi_user \
+          -e DB_PASSWORD=secure_password \
+          -e REDIS_HOST=localhost \
+          -e REDIS_PORT=6379 \
+          -e RABBITMQ_HOST=localhost \
+          -e RABBITMQ_PORT=5672 \
+          atl_tech-php-test:${{ github.sha }} \
+          vendor/bin/phpunit --configuration phpunit.xml
 
   # ---- Integration tests (Postgres, requires services) ----
   test-integration:
     name: Integration Tests (Postgres)
     needs: [test]
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     services:
       pgsql:
-        image: postgres:19-alpine
+        image: postgres:18.7-alpine
         env:
           POSTGRES_DB: atltechcallcenterapi_db
           POSTGRES_USER: atltechcallcenterapi_user
@@ -151,13 +190,27 @@ jobs:
             -e DB_USERNAME=atltechcallcenterapi_user \
             -e DB_PASSWORD=secure_password \
             atl_tech-php-test:${{ github.sha }} \
-            vendor/bin/phpunit --configuration phpunit.xml --testsuite=Feature --filter=OutboxRepositoryPostgresConcurrencyTest
+            vendor/bin/phpunit --configuration phpunit.xml --testsuite=Feature
+
+  # ---- Build runtime image ----
+  build-runtime:
+    name: Build Runtime Image
+    needs: [test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+      - name: Build runtime image
+        run: docker build --target runtime -f server/php/Dockerfile -t ghcr.io/rasimaghayev/atl_tech:${{ github.sha }} .
 
   # ---- Security scans ----
   trivy:
     name: Container Scan (Trivy)
     needs: [build-runtime]
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Build runtime image
@@ -175,6 +228,7 @@ jobs:
   dependency-review:
     name: Dependency Review
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/dependency-review-action@2031cfc080254a8a887f58cffee85186f0e49e48 # v4.9.0
@@ -187,6 +241,9 @@ jobs:
     needs: [test, test-integration, trivy, dependency-review]
     if: github.ref == 'refs/heads/test' && github.event_name == 'push'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
     environment: preview
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -206,6 +263,9 @@ jobs:
     needs: [promote-test-to-preview]
     if: github.ref == 'refs/heads/preview' && github.event_name == 'push'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
     environment: production
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
