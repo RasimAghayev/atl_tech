@@ -208,6 +208,9 @@ jobs:
     needs: [build-runtime]
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      security-events: write
     steps:
       - name: Log in to GHCR
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
@@ -224,6 +227,7 @@ jobs:
 
   dependency-review:
     name: Dependency Review
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -235,7 +239,7 @@ jobs:
   # ---- Promotion gates (manual approval required) ----
   promote-test-to-preview:
     name: Promote test → preview
-    needs: [test, test-integration, trivy, dependency-review]
+    needs: [test, test-integration, trivy]
     if: github.ref == 'refs/heads/test' && github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -257,7 +261,7 @@ jobs:
 
   promote-preview-to-main:
     name: Promote preview → main
-    needs: [promote-test-to-preview]
+    needs: [test, test-integration, trivy]
     if: github.ref == 'refs/heads/preview' && github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 10
