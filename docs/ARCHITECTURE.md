@@ -9,7 +9,7 @@
 ```mermaid
 flowchart LR
   SIP[SIP server / caller system] -->|POST /api/v1/call-events\nBearer token + JSON| NGINX[Nginx]
-  NGINX --> PHP[PHP-FPM / Laravel 12]
+  NGINX --> PHP[PHP-FPM / Laravel 13]
   PHP -->|VerifyApiToken + throttle + validation| CTRL[CallEventController]
   CTRL --> SVC[CallEventService]
   SVC --> REPO[PostgresCallEventRepository]
@@ -29,8 +29,8 @@ flowchart LR
 | Framework/support | `src/be/app/{Http,Providers,Support,Traits}/`, `config/`, `bootstrap/`, `database/` | Base responses/middleware scaffolding, providers/bootstrap, DB migrations/seeders. |
 
 ## 3. Technology stack (as implemented)
-- **PHP/Laravel:** `php:^8.4`, `laravel/framework:^12.41` (`src/be/composer.json:8-12`); Docker runtime base `php:8.4-fpm` (`server/php/Dockerfile:2,31`).
-- **Persistence:** PostgreSQL via `pgsql` connection (`src/be/config/database.php:21,87-100`); compose builds `postgres:18.6-alpine` (`server/postgres/Dockerfile:2`, `docker-compose.yml:94-116`).
+- **PHP/Laravel:** `php:^8.6`, `laravel/framework:^13.0` (`src/be/composer.json:8-12`); Docker runtime base `php:8.6-fpm` (`server/php/Dockerfile:2,31`).
+- **Persistence:** PostgreSQL via `pgsql` connection (`src/be/config/database.php:21,87-100`); compose builds `postgres:19-alpine` (`server/postgres/Dockerfile:2`, `docker-compose.yml:94-116`).
 - **Messaging:** `php-amqplib/php-amqplib:^2.8` publisher to durable queue (`composer.json:15`, `app/Shared/Brokers/RabbitMQ/RabbitMQPublisher.php:33-50`); RabbitMQ `rabbitmq:4.4-management-alpine` (`docker-compose.yml:174-207`).
 - **Web edge:** `nginx:alpine` serving `src/be/public`, FastCGI to `php:9000` (`server/nginx/Dockerfile:2`, `server/nginx/default.conf:3-48`, `docker-compose.yml:7-26`).
 - **Cache/aux services:** Redis 7 service available (`docker-compose.yml:142-172`); app cache/session/queue drivers are env-configurable (`config/cache.php`, `config/session.php`, `config/queue.php`).

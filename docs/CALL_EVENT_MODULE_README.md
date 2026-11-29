@@ -2,7 +2,7 @@
 
 ## About the Project
 
-This module is a Laravel service that receives call events coming from a SIP server and forwards them to RabbitMQ. The project is structured according to the **Domain-Driven Design (DDD)** architecture and uses modern Laravel 12 best practices.
+This module is a Laravel service that receives call events coming from a SIP server and forwards them to RabbitMQ. The project is structured according to the **Domain-Driven Design (DDD)** architecture and uses modern Laravel 13 best practices.
 
 ## Architecture
 
@@ -61,7 +61,7 @@ app/
 ### 1. Requirements
 
 - Docker & Docker Compose
-- PHP 8.4+
+- PHP 8.6+
 - PostgreSQL 16+
 - RabbitMQ 3.13+
 
@@ -434,7 +434,7 @@ http://localhost/api/documentation
 
 ### Production Dependencies
 
-- `laravel/framework: ^12.41` - Laravel framework
+- `laravel/framework: ^13.0` - Laravel framework
 - `php-amqplib/php-amqplib: ^3.7` - RabbitMQ PHP client
 - `darkaonline/l5-swagger: ^9.0` - Swagger/OpenAPI integration
 
@@ -450,7 +450,7 @@ http://localhost/api/documentation
 1. **SOLID Principles**: Every class carries a single responsibility
 2. **DRY (Don't Repeat Yourself)**: Code is not repeated
 3. **KISS (Keep It Simple)**: Simple and understandable code
-4. **Type Safety**: Strict types and PHP 8.4 features
+4. **Type Safety**: Strict types and PHP 8.6 features
 5. **Error Handling**: Comprehensive exception handling
 6. **Logging**: Detailed logging for debugging
 7. **Testing**: High test coverage
