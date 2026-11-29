@@ -27,8 +27,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         gd \
         zip \
         sockets \
-        pdo_pgsql \
-        opcache && \
+        pdo_pgsql && \
     docker-php-ext-configure pgsql --with-pgsql=/usr/local/pgsql && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/* && \
@@ -79,8 +78,7 @@ RUN docker-php-ext-enable \
     gd \
     zip \
     sockets \
-    pdo_pgsql \
-    opcache
+    pdo_pgsql
 
 # Xüsusi PHP konfiqurasiyasını kopyalayırıq
 COPY ./server/php/custom.ini /usr/local/etc/php/conf.d/custom.ini
