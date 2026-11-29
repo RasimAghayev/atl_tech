@@ -3,7 +3,7 @@
 # ===================================================
 
 .DEFAULT_GOAL := help
-.PHONY: help build up down restart logs shell composer test clean
+.PHONY: help build verify up down restart logs shell composer test stan analyse cs-fix audit clean
 
 # Colors
 BLUE=$(shell tput setaf 4)
@@ -29,12 +29,16 @@ help:
 ## Build Docker images
 build:
 	@echo "$(BLUE)Building Docker images...$(NC)"
-	docker-compose build --no-cache
+	docker compose build
 
-## Start development environment
-up:
+## Verify the stack (build + test)
+verify: build test
+	@echo "$(GREEN)Verify passed$(NC)"
+
+## Start development environment (runs verify first)
+up: verify
 	@echo "$(BLUE)Starting development environment...$(NC)"
-	docker-compose up  -d --build nginx  --force-recreate #-d nginx pgsql php redis
+	docker compose up -d --build nginx pgsql php redis rabbitmq --force-recreate
 	@echo "$(GREEN)Environment started$(NC)"
 	@echo "$(YELLOW)Application: http://localhost:8000$(NC)"
 	@echo "$(YELLOW)PostgreSQL: localhost:6432$(NC)"
@@ -43,7 +47,7 @@ up:
 ## Stop all containers
 down:
 	@echo "$(BLUE)Stopping containers...$(NC)"
-	docker-compose down
+	docker compose down
 	@echo "$(GREEN)Containers stopped$(NC)"
 
 ## Restart containers
@@ -51,80 +55,93 @@ restart: down up
 
 ## Show container logs
 logs:
-	docker-compose logs -f
+	docker compose logs -f
 
 ## Show specific service logs
 logs-php:
-	docker-compose logs -f php
+	docker compose logs -f php
 
 logs-nginx:
-	docker-compose logs -f nginx
+	docker compose logs -f nginx
 
 logs-pgsql:
-	docker-compose logs -f pgsql
+	docker compose logs -f pgsql
 
 logs-redis:
-	docker-compose logs -f redis
+	docker compose logs -f redis
 
 ## Access application shell
 shell:
-	docker-compose exec php /bin/bash
+	docker compose exec php /bin/bash
 
 ## Access database shell
 db-shell:
-	docker-compose exec pgsql psql -U atltechcallcenterapi_user -d atltechcallcenterapi_db
+	docker compose exec pgsql psql -U atltechcallcenterapi_user -d atltechcallcenterapi_db
 
 ## Run composer commands
 composer:
-	docker-compose run --rm composer $(filter-out $@,$(MAKECMDGOALS))
+	docker compose run --rm composer $(filter-out $@,$(MAKECMDGOALS))
 
 ## Install composer dependencies
 composer-install:
-	docker-compose run --rm composer install
+	docker compose run --rm composer install
 
 ## Update composer dependencies
 composer-update:
-	docker-compose run --rm composer update
+	docker compose run --rm composer update
 
 ## Run PHP tests
 test:
-	docker-compose exec php ./vendor/bin/phpunit --configuration phpunit.xml
+	docker build --target test -f server/php/Dockerfile -t atl_tech-php-test:local .
+	docker run --rm \
+		-e DB_CONNECTION=sqlite \
+		-e DB_DATABASE=:memory: \
+		atl_tech-php-test:local \
+		vendor/bin/phpunit --configuration phpunit.xml
 
 ## Run Laravel Pint (PHP CS Fixer)
 cs-fix:
-	docker-compose exec php ./vendor/bin/pint
+	docker compose exec php ./vendor/bin/pint
 
 ## Run PHPStan analysis
 analyse:
-	docker-compose exec php ./vendor/bin/phpstan analyse --memory-limit=2G
+	docker compose exec php ./vendor/bin/phpstan analyse --memory-limit=2G
+
+## Run PHPStan analysis (alias)
+stan: analyse
+
+## Audit dependencies (composer + npm)
+audit:
+	docker compose exec php composer audit
+	docker compose exec php npm audit --prefix /var/www/html/be
 
 ## Laravel specific commands
 artisan:
-	docker-compose run --rm artisan $(filter-out $@,$(MAKECMDGOALS))
+	docker compose run --rm artisan $(filter-out $@,$(MAKECMDGOALS))
 
 ## Clear Laravel caches
 cache-clear:
-	docker-compose run --rm artisan cache:clear
-	docker-compose run --rm artisan config:clear
-	docker-compose run --rm artisan route:clear
-	docker-compose run --rm artisan view:clear
+	docker compose run --rm artisan cache:clear
+	docker compose run --rm artisan config:clear
+	docker compose run --rm artisan route:clear
+	docker compose run --rm artisan view:clear
 
 ## Run Laravel migrations
 migrate:
-	docker-compose run --rm artisan migrate
+	docker compose run --rm artisan migrate
 
 ## Seed database
 seed:
-	docker-compose run --rm artisan db:seed
+	docker compose run --rm artisan db:seed
 
 ## Fresh migration with seeding
 fresh:
-	docker-compose run --rm artisan migrate:fresh --seed
+	docker compose run --rm artisan migrate:fresh --seed
 
 ## Generate Swagger documentation
 swagger:
 	@echo "$(BLUE)Generating Swagger documentation from @OA\* annotations...$(NC)"
-	docker-compose run --rm artisan l5-swagger:generate --no-interaction
+	docker compose run --rm artisan l5-swagger:generate --no-interaction
 	@echo "$(GREEN)Swagger documentation generated successfully!$(NC)"
 	@echo "$(YELLOW)OpenAPI JSON: http://localhost:8000/docs$(NC)"
 	@echo "$(YELLOW)Swagger UI: http://localhost:8000/api/documentation/list$(NC)"
@@ -146,13 +163,13 @@ setup:
 ## Clean up Docker resources
 clean:
 	@echo "$(BLUE)Cleaning up Docker resources...$(NC)"
-	docker-compose down -v --remove-orphans
+	docker compose down -v --remove-orphans
 	docker system prune -f
 	@echo "$(GREEN)Cleanup completed$(NC)"
 
 ## Show container status
 status:
-	docker-compose ps
+	docker compose ps
 
 ## Monitor container resources
 monitor:
@@ -161,14 +178,14 @@ monitor:
 ## Backup database
 backup-db:
 	@echo "$(BLUE)Creating database backup...$(NC)"
-	docker-compose exec pgsql pg_dump -U atltechcallcenterapi_user atltechcallcenterapi_db > backup_$(shell date +%Y%m%d_%H%M%S).sql
+	docker compose exec pgsql pg_dump -U atltechcallcenterapi_user atltechcallcenterapi_db > backup_$(shell date +%Y%m%d_%H%M%S).sql
 	@echo "$(GREEN)Database backed up$(NC)"
 
 ## Restore database
 restore-db:
 	@echo "$(BLUE)Restoring database...$(NC)"
 	@read -p "Enter backup file path: " backup_file; \
-	docker-compose exec -T pgsql psql -U atltechcallcenterapi_user -d atltechcallcenterapi_db < $$backup_file
+	docker compose exec -T pgsql psql -U atltechcallcenterapi_user -d atltechcallcenterapi_db < $$backup_file
 	@echo "$(GREEN)Database restored$(NC)"
 
 # Catch-all target to handle unknown commands
@@ -177,5 +194,5 @@ restore-db:
 ## Show API token
 token:
 	@echo "$(BLUE)Call Event API Token:$(NC)"
-	@docker-compose exec php php -r "require '/var/www/html/be/vendor/autoload.php'; \$$app = require_once '/var/www/html/be/bootstrap/app.php'; \$$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); echo config('call-event.api_token') . PHP_EOL;"
+	@docker compose exec php php -r "require '/var/www/html/be/vendor/autoload.php'; \$$app = require_once '/var/www/html/be/bootstrap/app.php'; \$$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); echo config('call-event.api_token') . PHP_EOL;"
 	@echo "$(GREEN)Use this token in Authorization header: Bearer <token>$(NC)"

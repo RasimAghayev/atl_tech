@@ -1,5 +1,5 @@
 # Build Stage
-ARG PHP_VERSION=8.4
+ARG PHP_VERSION=8.6
 FROM php:${PHP_VERSION}-fpm AS build
 
 # Quraşdırılacaq sistem asılılıqları
@@ -26,16 +26,27 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         bcmath \
         gd \
         zip \
-        pdo_pgsql \
-        opcache && \
+        sockets \
+        pdo_pgsql && \
     docker-php-ext-configure pgsql --with-pgsql=/usr/local/pgsql && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/* && \
     # Composer-i quraşdırırıq
     curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
 
+# Test Stage
+FROM build AS test
+
+WORKDIR /var/www/html/be
+COPY --chown=www-data:www-data ./src/be /var/www/html/be
+RUN composer install --optimize-autoloader --no-interaction && \
+    composer clear-cache
+
+USER www-data
+CMD ["vendor/bin/phpunit", "--configuration", "phpunit.xml"]
+
 # Runtime Stage
-FROM php:${PHP_VERSION}-fpm
+FROM php:${PHP_VERSION}-fpm AS runtime
 
 # Faylları build mərhələsindən kopyalayırıq
 COPY --from=build /usr/local/bin/composer /usr/local/bin/composer
@@ -66,8 +77,8 @@ RUN docker-php-ext-enable \
     bcmath \
     gd \
     zip \
-    pdo_pgsql \
-    opcache
+    sockets \
+    pdo_pgsql
 
 # Xüsusi PHP konfiqurasiyasını kopyalayırıq
 COPY ./server/php/custom.ini /usr/local/etc/php/conf.d/custom.ini

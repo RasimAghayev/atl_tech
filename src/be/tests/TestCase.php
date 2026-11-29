@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests;
 
+use Illuminate\Testing\TestResponse;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
-use Illuminate\Support\Facades\DB;
 use Tests\Traits\CreatesApplication;
 use Tests\Traits\DatabaseHelpers;
 
@@ -17,6 +17,11 @@ abstract class TestCase extends BaseTestCase
     use DatabaseHelpers;
     use RefreshDatabase;
     use WithFaker;
+
+    /**
+     * @var TestResponse|null
+     */
+    protected $response;
 
     protected function setUp(): void
     {
@@ -34,37 +39,12 @@ abstract class TestCase extends BaseTestCase
         $this->faker->locale = 'en_US';
     }
 
-    protected function tearDown(): void
-    {
-        // Clean up after test
-        DB::disconnect();
-        parent::tearDown();
-    }
-
-    /**
-     * Create authenticated user for testing
-     */
-    protected function actingAsUser($user = null): static
-    {
-        $user = $user ?? $this->createTestUser();
-
-        return $this->actingAs($user);
-    }
-
-    /**
-     * Create test user
-     */
-    protected function createTestUser(array $attributes = []): \App\Models\User
-    {
-        return \App\Models\User::factory()->create($attributes);
-    }
-
     /**
      * Assert JSON response structure
      */
     protected function assertJsonResponseStructure(array $structure, $response = null): void
     {
-        $response = $response ?? $this->response;
+        $response ??= $this->response;
         $response->assertJsonStructure($structure);
     }
 

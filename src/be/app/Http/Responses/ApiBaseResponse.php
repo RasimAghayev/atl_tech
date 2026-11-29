@@ -9,16 +9,9 @@ use Illuminate\Http\{JsonResponse, Resources\Json\JsonResource, Response};
 
 abstract class ApiBaseResponse extends Response implements Responsable
 {
-    protected mixed $dataOrMessage;
-
-    protected ?int $code;
-
-    private function __construct(mixed $dataOrMessage = [], ?int $code = null)
+    private function __construct(protected mixed $dataOrMessage = [], protected ?int $code = null)
     {
         parent::__construct();
-
-        $this->dataOrMessage = $dataOrMessage;
-        $this->code = $code;
     }
 
     public static function make(mixed $dataOrMessage = [], ?int $code = null): static
@@ -98,7 +91,7 @@ abstract class ApiBaseResponse extends Response implements Responsable
     /**
      * Get response status code
      */
-    public function getStatusCode(): int
+    public function getResponseStatusCode(): int
     {
         return $this->code ?? $this->defaultResponseCode();
     }
