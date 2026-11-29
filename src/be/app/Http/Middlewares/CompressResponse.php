@@ -20,9 +20,10 @@ class CompressResponse
             return $response;
         }
 
-        if (str_contains($request->header('Accept-Encoding'), 'gzip')
-            && !in_array('Content-Encoding', $response->headers->keys(), true)) {
-
+        if (
+            str_contains($request->header('Accept-Encoding'), 'gzip')
+            && !in_array('Content-Encoding', $response->headers->keys(), true)
+        ) {
             $output = $response->getContent();
 
             if (strlen($output) > 1024) {

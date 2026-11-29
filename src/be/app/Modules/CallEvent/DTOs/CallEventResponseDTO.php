@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\CallEvent\DTOs;
 
 use App\Modules\CallEvent\Enums\CallEventTypeEnum;
+use App\Modules\CallEvent\Models\CallEventLog;
 use Carbon\Carbon;
 
 final readonly class CallEventResponseDTO
@@ -18,23 +19,26 @@ final readonly class CallEventResponseDTO
         public Carbon $timestamp,
         public Carbon $createdAt,
         public ?int $duration = null
-    ) {
-    }
+    ) {}
 
-    public static function fromModel(array $log): self
+    public static function fromModel(CallEventLog|array $log): self
     {
         $payload = $log['payload'] ?? [];
+        $createdAt = $log['created_at'];
+        $eventType = $log['event_type'];
 
         return new self(
-            id: $log['id'],
-            callId: $log['call_id'],
+            id: (int) $log['id'],
+            callId: (string) $log['call_id'],
             callerNumber: $payload['caller_number'] ?? '',
             calleeNumber: $payload['callee_number'] ?? '',
-            eventType: $log['event_type'] instanceof CallEventTypeEnum
-                ? $log['event_type']
-                : CallEventTypeEnum::from($log['event_type']),
+            eventType: $eventType instanceof CallEventTypeEnum
+                ? $eventType
+                : CallEventTypeEnum::from($eventType),
             timestamp: Carbon::parse($payload['timestamp']),
-            createdAt: Carbon::createFromTimestamp($log['created_at']),
+            createdAt: $createdAt instanceof Carbon
+                ? $createdAt
+                : Carbon::createFromTimestamp((int) $createdAt),
             duration: $payload['duration'] ?? null
         );
     }

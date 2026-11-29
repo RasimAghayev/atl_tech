@@ -21,8 +21,7 @@ final readonly class CallEventQueryDTO
         public int $page = 1,
         public string $sortBy = 'created_at',
         public string $sortOrder = 'desc'
-    ) {
-    }
+    ) {}
 
     public static function fromArray(array $data): self
     {
@@ -31,15 +30,24 @@ final readonly class CallEventQueryDTO
             callerNumber: $data['caller_number'] ?? null,
             calleeNumber: $data['callee_number'] ?? null,
             eventType: $data['event_type'] ?? null,
-            dateFrom: $data['date_from'] ?? null,
-            dateTo: $data['date_to'] ?? null,
-            minDuration: $data['min_duration'] ?? null,
-            maxDuration: $data['max_duration'] ?? null,
-            perPage: $data['per_page'] ?? 20,
-            page: $data['page'] ?? 1,
+            dateFrom: self::toIntOrNull($data['date_from'] ?? null),
+            dateTo: self::toIntOrNull($data['date_to'] ?? null),
+            minDuration: self::toIntOrNull($data['min_duration'] ?? null),
+            maxDuration: self::toIntOrNull($data['max_duration'] ?? null),
+            perPage: (int) ($data['per_page'] ?? 20),
+            page: (int) ($data['page'] ?? 1),
             sortBy: $data['sort_by'] ?? 'created_at',
             sortOrder: $data['sort_order'] ?? 'desc'
         );
+    }
+
+    private static function toIntOrNull(mixed $value): ?int
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        return (int) $value;
     }
 
     public function toArray(): array

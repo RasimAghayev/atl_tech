@@ -25,21 +25,17 @@ class CallEventServiceProvider extends ServiceProvider
         $this->app->bind(CallEventRepositoryInterface::class, PostgresCallEventRepository::class);
 
         // Register query service
-        $this->app->singleton(CallEventQueryService::class, function ($app) {
-            return new CallEventQueryService(
-                $app->make(CallEventRepositoryInterface::class)
-            );
-        });
+        $this->app->singleton(CallEventQueryService::class, fn ($app) => new CallEventQueryService(
+            $app->make(CallEventRepositoryInterface::class)
+        ));
 
-        $this->app->singleton(EventPublisherInterface::class, function ($app) {
-            return new RabbitMQPublisher(
-                host: config('call-event.rabbitmq.host'),
-                port: config('call-event.rabbitmq.port'),
-                user: config('call-event.rabbitmq.user'),
-                password: config('call-event.rabbitmq.password'),
-                vhost: config('call-event.rabbitmq.vhost', '/')
-            );
-        });
+        $this->app->singleton(EventPublisherInterface::class, fn ($app) => new RabbitMQPublisher(
+            host: config('call-event.rabbitmq.host'),
+            port: config('call-event.rabbitmq.port'),
+            user: config('call-event.rabbitmq.user'),
+            password: config('call-event.rabbitmq.password'),
+            vhost: config('call-event.rabbitmq.vhost', '/')
+        ));
     }
 
     public function boot(): void

@@ -8,14 +8,13 @@ use App\Modules\CallEvent\Contracts\CallEventRepositoryInterface;
 use App\Modules\CallEvent\DTOs\CallEventQueryDTO;
 use App\Modules\CallEvent\DTOs\CallEventResponseDTO;
 use App\Modules\CallEvent\DTOs\KpiResponseDTO;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 final class CallEventQueryService
 {
     public function __construct(
         private readonly CallEventRepositoryInterface $repository
-    ) {
-    }
+    ) {}
 
     public function getPaginated(CallEventQueryDTO $query): LengthAwarePaginator
     {

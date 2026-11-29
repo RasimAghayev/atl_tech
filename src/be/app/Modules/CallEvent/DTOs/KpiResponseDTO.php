@@ -15,8 +15,7 @@ final readonly class KpiResponseDTO
         public int $totalTalkTimeSeconds,
         public array $volumeByHour,
         public array $volumeByDay
-    ) {
-    }
+    ) {}
 
     public static function fromArray(array $kpis, array $volumeByHour, array $volumeByDay): self
     {

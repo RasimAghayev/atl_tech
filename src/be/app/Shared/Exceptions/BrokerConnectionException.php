@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shared\Exceptions;
 
-use RuntimeException;
-
-class BrokerConnectionException extends RuntimeException
+class BrokerConnectionException extends \RuntimeException
 {
     public static function connectionFailed(string $broker, string $reason): self
     {

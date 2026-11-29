@@ -1,0 +1,24 @@
+# CODEOWNERS - Default maintainers for this repository
+# These users/groups will be requested for review on PRs
+
+# Global owners (all files)
+* @RasimAghayev
+
+# Backend PHP/Laravel
+/src/be/ @RasimAghayev
+
+# Infrastructure / Docker / Compose
+/docker-compose.yml @RasimAghayev
+/server/ @RasimAghayev
+/Makefile @RasimAghayev
+
+# Documentation
+/docs/ @RasimAghayev
+/README.md @RasimAghayev
+/ARCHITECTURE.md @RasimAghayev
+
+# GitHub workflows and configuration
+/.github/ @RasimAghayev
+
+# Database migrations
+/src/be/database/migrations/ @RasimAghayev

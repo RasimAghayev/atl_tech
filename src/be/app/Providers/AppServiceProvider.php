@@ -19,7 +19,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(CacheService::class);
 
         // Swagger generator (darkaonline/l5-swagger)
-        $this->app->singleton(Generator::class, fn($app) => new Generator($app));
+        $this->app->singleton(Generator::class, fn ($app) => new Generator($app));
     }
 
     /**
