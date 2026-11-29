@@ -6,6 +6,7 @@ namespace App\Modules\CallEvent\Providers;
 
 use App\Modules\CallEvent\Contracts\CallEventRepositoryInterface;
 use App\Modules\CallEvent\Repositories\PostgresCallEventRepository;
+use App\Modules\CallEvent\Services\CallEventQueryService;
 use App\Shared\Brokers\RabbitMQ\RabbitMQPublisher;
 use App\Shared\Contracts\EventPublisherInterface;
 use Illuminate\Support\ServiceProvider;
@@ -22,6 +23,11 @@ class CallEventServiceProvider extends ServiceProvider
 
         // Bind interfaces to implementations
         $this->app->bind(CallEventRepositoryInterface::class, PostgresCallEventRepository::class);
+
+        // Register query service
+        $this->app->singleton(CallEventQueryService::class, fn ($app) => new CallEventQueryService(
+            $app->make(CallEventRepositoryInterface::class)
+        ));
 
         $this->app->singleton(EventPublisherInterface::class, fn ($app) => new RabbitMQPublisher(
             host: config('call-event.rabbitmq.host'),

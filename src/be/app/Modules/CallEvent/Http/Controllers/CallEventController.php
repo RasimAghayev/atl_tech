@@ -79,7 +79,7 @@ class CallEventController extends Controller
     }
 
     #[OA\Get(
-        path: '/api/v1/call-events/{call_id}',
+        path: '/api/v1/call-events/{call_id}/history',
         summary: 'Fetch the recorded event history for a call',
         description: 'Returns every call-event log row recorded for the given call_id, newest first.',
         operationId: 'getCallEventHistory',

@@ -116,7 +116,7 @@ class CallEventApiTest extends TestCase
         $this->withToken($this->validToken)->postJson('/api/v1/call-events', $ended)->assertStatus(200);
 
         $response = $this->withToken($this->validToken)
-            ->getJson('/api/v1/call-events/CALL-HIST-1');
+            ->getJson('/api/v1/call-events/CALL-HIST-1/history');
 
         $response->assertStatus(200)
             ->assertJsonCount(2, 'events');
