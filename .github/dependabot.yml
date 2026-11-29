@@ -18,6 +18,23 @@ updates:
       - "composer"
     open-pull-requests-limit: 10
 
+  # JavaScript/TypeScript dependencies (npm)
+  - package-ecosystem: "npm"
+    directory: "/src/be"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "UTC"
+    target-branch: "preview"
+    commit-message:
+      prefix: "build(deps)"
+      include: "scope"
+    labels:
+      - "dependencies"
+      - "npm"
+    open-pull-requests-limit: 10
+
   # Docker base images
   - package-ecosystem: "docker"
     directory: "/"

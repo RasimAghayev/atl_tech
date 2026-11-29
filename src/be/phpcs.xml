@@ -3,7 +3,7 @@
     <description>ATLTechCallCenterAPI PHP Coding Standards</description>
 
     <!-- Files to check -->
-    <file>App/</file>
+    <file>app/</file>
     <file>tests/</file>
     <file>database/</file>
 
@@ -14,33 +14,19 @@
     <exclude-pattern>public/</exclude-pattern>
     <exclude-pattern>*.blade.php</exclude-pattern>
 
-    <!-- Base rules -->
-    <rule ref="PSR12">
-        <!-- Exclude some rules that conflict with Laravel conventions -->
-        <exclude name="PSR1.Classes.ClassDeclaration.MissingNamespace"/>
-        <exclude name="PSR12.Files.FileHeader.SpacingAfterBlock"/>
-    </rule>
+    <!-- Formatting (PSR12, line length, operator/array spacing, docblocks) is
+         enforced by Pint (Laravel preset, a PSR12 superset). phpcs intentionally
+         covers only naming + security here so the two tools never conflict. -->
 
-    <!-- Additional rules -->
+    <!-- PHP tag / keyword conventions -->
     <rule ref="Generic.PHP.DisallowAlternativePHPTags"/>
     <rule ref="Generic.PHP.DisallowShortOpenTag"/>
-    <rule ref="Generic.WhiteSpace.DisallowTabIndent"/>
-    <rule ref="Generic.Files.LineLength">
-        <properties>
-            <property name="lineLimit" value="120"/>
-            <property name="absoluteLineLimit" value="150"/>
-        </properties>
-    </rule>
-
-    <!-- Naming conventions -->
-    <rule ref="Generic.NamingConventions.UpperCaseConstantName"/>
     <rule ref="Generic.PHP.LowerCaseConstant"/>
     <rule ref="Generic.PHP.LowerCaseKeyword"/>
     <rule ref="Generic.PHP.LowerCaseType"/>
 
-    <!-- Comments -->
-    <rule ref="Squiz.Commenting.FunctionComment"/>
-    <rule ref="Squiz.Commenting.ClassComment"/>
+    <!-- Naming conventions -->
+    <rule ref="Generic.NamingConventions.UpperCaseConstantName"/>
 
     <!-- Arrays -->
     <rule ref="Generic.Arrays.DisallowLongArraySyntax"/>
@@ -63,10 +49,10 @@
     <!-- Show progress -->
     <arg name="colors"/>
     <arg value="p"/>
-    
+
     <!-- Use cache -->
     <arg name="cache" value=".phpcs-cache"/>
-    
+
     <!-- PHP version -->
     <config name="php_version" value="80300"/>
 </ruleset>

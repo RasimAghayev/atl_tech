@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
-use App\Http\Requests\ApiFormRequest;
-
 /**
  * Base Request
- * 
+ *
  * Provides common validation rules and functionality
  */
 abstract class BaseRequest extends ApiFormRequest

@@ -6,10 +6,11 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\ResourceCollection;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
  * Base Collection
- * 
+ *
  * Provides consistent collection response structure
  */
 abstract class BaseCollection extends ResourceCollection
@@ -35,7 +36,7 @@ abstract class BaseCollection extends ResourceCollection
         ];
 
         // Add pagination info if available
-        if (method_exists($this->resource, 'total')) {
+        if ($this->resource instanceof LengthAwarePaginator) {
             $meta = array_merge($meta, [
                 'current_page' => $this->resource->currentPage(),
                 'per_page' => $this->resource->perPage(),

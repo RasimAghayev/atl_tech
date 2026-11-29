@@ -33,3 +33,4 @@
 # Local env files
 /db
 .env
+.phpcs-cache
