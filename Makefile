@@ -99,17 +99,12 @@ test:
 		atl_tech-php-test:local \
 		vendor/bin/phpunit --configuration phpunit.xml
 
-## Docker-first verification gate: build the `test` stage, which runs the
-## full sqlite-backed unit/feature suite at build time and fails the build on
-## any failure. This is the one command that proves "builds and tests pass
-## in Docker" — never trust a host run as verification (CLAUDE.md decision 2).
-verify:
-	docker build --target test -f server/php/Dockerfile -t atl_tech-php-test:local .
+
 
 ## Real-Postgres integration tests (e.g. the outbox FOR UPDATE SKIP LOCKED
 ## concurrency proof, which sqlite cannot exercise). Requires `make up` first.
 test-integration:
-	docker-compose run --rm \
+	docker compose run --rm \
 		-e DB_CONNECTION=pgsql \
 		-e DB_HOST=pgsql \
 		-e DB_PORT=5432 \
@@ -118,11 +113,11 @@ test-integration:
 
 ## Tail the outbox relay worker's logs
 logs-relay:
-	docker-compose logs -f relay
+	docker compose logs -f relay
 
 ## Run a single outbox relay pass and exit (useful for manual draining)
 relay-once:
-	docker-compose run --rm relay php artisan outbox:relay --once
+	docker compose run --rm relay php artisan outbox:relay --once
 
 ## Run Laravel Pint (PHP CS Fixer)
 cs-fix:

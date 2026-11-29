@@ -26,6 +26,12 @@ class VerifyApiToken
     {
         $validToken = config('call-event.api_token');
 
+        // Fail closed: if no token is configured, reject every request instead
+        // of comparing against a weak/empty default.
+        if (! is_string($validToken) || $validToken === '') {
+            return false;
+        }
+
         return hash_equals($validToken, $token);
     }
 }

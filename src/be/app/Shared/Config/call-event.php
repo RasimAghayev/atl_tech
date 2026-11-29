@@ -12,7 +12,7 @@ return [
     | The token should be sent in the Authorization header as a Bearer token.
     |
     */
-    'api_token' => env('CALL_EVENT_API_TOKEN', 'your-secret-api-token'),
+    'api_token' => env('CALL_EVENT_API_TOKEN'),
 
     /*
     |--------------------------------------------------------------------------

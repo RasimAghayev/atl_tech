@@ -57,7 +57,10 @@ final class PostgresCallEventRepository implements CallEventRepositoryInterface
         $query = CallEventLog::query();
 
         if ($callId !== null) {
-            $query->where('call_id', 'like', "%{$callId}%");
+            // Escape LIKE metacharacters so user input cannot inject wildcards
+            // (% / _) and broaden the match beyond the intended call_id.
+            $escaped = addcslashes($callId, '%_\\');
+            $query->where('call_id', 'like', "%{$escaped}%");
         }
 
         if ($callerNumber !== null) {
