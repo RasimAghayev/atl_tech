@@ -144,7 +144,7 @@ jobs:
       - name: Pull test image
         run: docker pull ghcr.io/rasimaghayev/atl_tech:test-${{ github.sha }}
       - name: Run test suite
-        run: docker run --rm --network host -e DB_CONNECTION=pgsql -e DB_HOST=localhost -e DB_PORT=5432 -e DB_DATABASE=atltechcallcenterapi_db -e DB_USERNAME=atltechcallcenterapi_user -e DB_PASSWORD=secure_password -e REDIS_HOST=localhost -e REDIS_PORT=6379 -e RABBITMQ_HOST=localhost -e RABBITMQ_PORT=5672 ghcr.io/rasimaghayev/atl_tech:test-${{ github.sha }} vendor/bin/phpunit --configuration phpunit.xml
+        run: docker run --rm --network host -e DB_CONNECTION=pgsql -e DB_HOST=localhost -e DB_PORT=5432 -e DB_DATABASE=atltechcallcenterapi_db -e DB_USERNAME=atltechcallcenterapi_user -e DB_PASSWORD=secure_password -e REDIS_HOST=localhost -e REDIS_PORT=6379 -e RABBITMQ_HOST=localhost -e RABBITMQ_PORT=5672 ghcr.io/rasimaghayev/atl_tech:test-${{ github.sha }} sh -c "export APP_KEY=base64:\$(php -r 'echo base64_encode(random_bytes(32));') && vendor/bin/phpunit --configuration phpunit.xml"
 
   # ---- Integration tests (Postgres, requires services) ----
   test-integration:
@@ -183,7 +183,7 @@ jobs:
       - name: Pull test image
         run: docker pull ghcr.io/rasimaghayev/atl_tech:test-${{ github.sha }}
       - name: Run integration tests
-        run: docker run --rm --network host -e DB_CONNECTION=pgsql -e DB_HOST=localhost -e DB_PORT=5432 -e DB_DATABASE=atltechcallcenterapi_db -e DB_USERNAME=atltechcallcenterapi_user -e DB_PASSWORD=secure_password ghcr.io/rasimaghayev/atl_tech:test-${{ github.sha }} vendor/bin/phpunit --configuration phpunit.xml --testsuite=Feature
+        run: docker run --rm --network host -e DB_CONNECTION=pgsql -e DB_HOST=localhost -e DB_PORT=5432 -e DB_DATABASE=atltechcallcenterapi_db -e DB_USERNAME=atltechcallcenterapi_user -e DB_PASSWORD=secure_password ghcr.io/rasimaghayev/atl_tech:test-${{ github.sha }} sh -c "export APP_KEY=base64:\$(php -r 'echo base64_encode(random_bytes(32));') && vendor/bin/phpunit --configuration phpunit.xml --testsuite=Feature"
 
   # ---- Build runtime image ----
   build-runtime:
