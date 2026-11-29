@@ -1,5 +1,5 @@
 # Build Stage
-ARG PHP_VERSION=8.4
+ARG PHP_VERSION=8.6
 FROM php:${PHP_VERSION}-fpm AS build
 
 # Quraşdırılacaq sistem asılılıqları

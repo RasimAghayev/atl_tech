@@ -6,6 +6,8 @@ use OpenApi\scan;
 
 return [
     'default' => 'default',
+    // l5-swagger 12 defaults to 'hybrid'; pin 'classic' to preserve existing @OA output.
+    'mode' => env('L5_SWAGGER_SCAN_MODE', 'classic'),
     'documentations' => [
         'default' => [
             'api' => [

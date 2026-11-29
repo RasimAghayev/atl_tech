@@ -121,21 +121,9 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
       - name: Build test image
-        run: docker build --target test -f server/php/Dockerfile -t atl_tech-php-test:${{ github.sha }} .
+        run: docker build --target test -f server/php/Dockerfile -t atltech-php-test:ci .
       - name: Run test suite
-        run: docker run --rm --network host \
-          -e DB_CONNECTION=pgsql \
-          -e DB_HOST=localhost \
-          -e DB_PORT=5432 \
-          -e DB_DATABASE=atltechcallcenterapi_db \
-          -e DB_USERNAME=atltechcallcenterapi_user \
-          -e DB_PASSWORD=secure_password \
-          -e REDIS_HOST=localhost \
-          -e REDIS_PORT=6379 \
-          -e RABBITMQ_HOST=localhost \
-          -e RABBITMQ_PORT=5672 \
-          atl_tech-php-test:${{ github.sha }} \
-          vendor/bin/phpunit --configuration phpunit.xml
+        run: docker run --rm --network host -e DB_CONNECTION=pgsql -e DB_HOST=localhost -e DB_PORT=5432 -e DB_DATABASE=atltechcallcenterapi_db -e DB_USERNAME=atltechcallcenterapi_user -e DB_PASSWORD=secure_password -e REDIS_HOST=localhost -e REDIS_PORT=6379 -e RABBITMQ_HOST=localhost -e RABBITMQ_PORT=5672 atltech-php-test:ci vendor/bin/phpunit --configuration phpunit.xml
 
   # ---- Integration tests (Postgres, requires services) ----
   test-integration:
@@ -172,7 +160,7 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
       - name: Build test image
-        run: docker build --target test -f server/php/Dockerfile -t atl_tech-php-test:${{ github.sha }} .
+        run: docker build --target test -f server/php/Dockerfile -t atltech-php-test:ci .
       - name: Run integration tests
         env:
           DB_CONNECTION: pgsql
@@ -181,16 +169,7 @@ jobs:
           DB_DATABASE: atltechcallcenterapi_db
           DB_USERNAME: atltechcallcenterapi_user
           DB_PASSWORD: secure_password
-        run: |
-          docker run --rm --network host \
-            -e DB_CONNECTION=pgsql \
-            -e DB_HOST=localhost \
-            -e DB_PORT=5432 \
-            -e DB_DATABASE=atltechcallcenterapi_db \
-            -e DB_USERNAME=atltechcallcenterapi_user \
-            -e DB_PASSWORD=secure_password \
-            atl_tech-php-test:${{ github.sha }} \
-            vendor/bin/phpunit --configuration phpunit.xml --testsuite=Feature
+        run: docker run --rm --network host -e DB_CONNECTION=pgsql -e DB_HOST=localhost -e DB_PORT=5432 -e DB_DATABASE=atltechcallcenterapi_db -e DB_USERNAME=atltechcallcenterapi_user -e DB_PASSWORD=secure_password atltech-php-test:ci vendor/bin/phpunit --configuration phpunit.xml --testsuite=Feature
 
   # ---- Build runtime image ----
   build-runtime:
