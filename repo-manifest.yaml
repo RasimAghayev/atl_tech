@@ -1,0 +1,12 @@
+name: atl_tech
+type: service
+provides:
+  - api: openapi.yaml
+  - events:
+      - call_event.created
+      - call_event.updated
+depends_on:
+  services: []
+  libraries: []
+runs_standalone: true
+related: []

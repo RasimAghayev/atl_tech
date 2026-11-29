@@ -6,8 +6,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class () extends Migration {
     /**
      * Transactional outbox (ADR-0001): a durable, atomic record of "this aggregate
      * produced this event", written in the SAME database transaction as the

@@ -21,8 +21,7 @@ final class CallEventService
     public function __construct(
         private readonly CallEventRepositoryInterface $repository,
         private readonly OutboxRepository $outbox,
-    ) {
-    }
+    ) {}
 
     /**
      * Writes the call-event log row and its outbox_events row in a single DB

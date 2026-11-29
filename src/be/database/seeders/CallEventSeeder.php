@@ -15,7 +15,7 @@ class CallEventSeeder extends Seeder
         $this->command->info('🔐 Generating Call Event API Token...');
 
         // Generate secure random token
-        $token = 'ce_' . Str::random(40);
+        $token = 'ce_'.Str::random(40);
 
         // Update .env file
         $envPath = base_path('.env');
@@ -25,7 +25,7 @@ class CallEventSeeder extends Seeder
         if (str_contains($envContent, 'CALL_EVENT_API_TOKEN=')) {
             $envContent = preg_replace(
                 '/CALL_EVENT_API_TOKEN=.*/',
-                'CALL_EVENT_API_TOKEN=' . $token,
+                'CALL_EVENT_API_TOKEN='.$token,
                 $envContent
             );
         } else {
@@ -41,7 +41,7 @@ class CallEventSeeder extends Seeder
         $this->command->line('');
         $this->command->line('Your API Token:');
         $this->command->line('');
-        $this->command->line('   ' . $token);
+        $this->command->line('   '.$token);
         $this->command->line('');
         $this->command->line('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
         $this->command->line('');
@@ -49,7 +49,7 @@ class CallEventSeeder extends Seeder
         $this->command->line('');
         $this->command->line('   curl -X POST http://localhost/api/v1/call-events \\');
         $this->command->line('     -H "Content-Type: application/json" \\');
-        $this->command->line('     -H "Authorization: Bearer ' . $token . '" \\');
+        $this->command->line('     -H "Authorization: Bearer '.$token.'" \\');
         $this->command->line('     -d \'{"call_id":"CALL-001","caller_number":"+994501234567",...}\'');
         $this->command->line('');
         $this->command->line('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');

@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace App\Modules\CallEvent\Http\Middleware;
 
-use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 class VerifyApiToken
 {
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, \Closure $next): Response
     {
         $token = $request->bearerToken();
 

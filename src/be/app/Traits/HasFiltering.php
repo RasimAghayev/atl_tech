@@ -10,7 +10,7 @@ use Carbon\Carbon;
 
 /**
  * Has Filtering Trait
- * 
+ *
  * Provides common filtering functionality for controllers and services
  * Eliminates duplicate filtering code across modules
  */
@@ -37,7 +37,7 @@ trait HasFiltering
         if ($request->filled('search')) {
             $searchTerm = $request->search;
             $searchableFields = $this->getSearchableFields();
-            
+
             $query->where(function ($q) use ($searchTerm, $searchableFields) {
                 foreach ($searchableFields as $field) {
                     $q->orWhere($field, 'LIKE', "%{$searchTerm}%");
@@ -88,7 +88,7 @@ trait HasFiltering
         // Month filtering
         if ($request->filled('month') && $request->filled('year')) {
             $query->whereMonth($dateField, $request->month)
-                  ->whereYear($dateField, $request->year);
+                ->whereYear($dateField, $request->year);
         }
 
         return $query;
@@ -181,7 +181,7 @@ trait HasFiltering
         return array_filter($request->only([
             'search', 'status', 'customer_id', 'order_id', 'internal_invoice_id', 'factory_invoice_id',
             'start_date', 'end_date', 'date_from', 'date_to', 'date', 'month', 'year',
-            'sort_by', 'sort_direction', 'per_page', 'page'
+            'sort_by', 'sort_direction', 'per_page', 'page',
         ]));
     }
 }

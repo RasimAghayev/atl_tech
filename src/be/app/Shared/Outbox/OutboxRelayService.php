@@ -17,8 +17,7 @@ final class OutboxRelayService
     public function __construct(
         private readonly OutboxRepository $repository,
         private readonly EventPublisherInterface $publisher,
-    ) {
-    }
+    ) {}
 
     /**
      * Claims one batch and attempts to publish each row. Returns the count

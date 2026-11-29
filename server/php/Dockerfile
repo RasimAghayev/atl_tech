@@ -8,7 +8,7 @@
 # docker-compose actually runs. Dev-only tooling (build-essential, git, phpunit, etc.)
 # never reaches the runtime image.
 
-ARG PHP_VERSION=8.5
+ARG PHP_VERSION=8.6
 
 # ---------------------------------------------------------------------------
 # base: PHP + the extensions the application actually uses, nothing else.

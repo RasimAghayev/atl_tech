@@ -7,13 +7,10 @@ namespace Tests\Feature\Modules\CallEvent;
 use App\Modules\CallEvent\Models\CallEventLog;
 use App\Shared\Outbox\Models\OutboxEvent;
 use App\Shared\Outbox\OutboxStatus;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class CallEventApiTest extends TestCase
 {
-    use RefreshDatabase;
-
     private string $validToken = 'test-api-token';
 
     protected function setUp(): void

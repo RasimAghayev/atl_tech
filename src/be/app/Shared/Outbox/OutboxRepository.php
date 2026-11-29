@@ -52,6 +52,8 @@ final class OutboxRepository
      * blocking on each other or ever double-claiming the same row — the
      * core reason this pattern scales out instead of needing a single
      * designated relay process.
+     *
+     * @return Collection<int, OutboxEvent>
      */
     public function claimBatch(int $limit): Collection
     {
@@ -119,6 +121,9 @@ final class OutboxRepository
         ]);
     }
 
+    /**
+     * @return Collection<int, OutboxEvent>
+     */
     private function selectClaimable(int $limit): Collection
     {
         $query = OutboxEvent::query()
