@@ -41,6 +41,9 @@ return static function (RectorConfig $rectorConfig): void {
         __DIR__.'/vendor',
         __DIR__.'/storage',
         __DIR__.'/bootstrap/cache',
+        __DIR__.'/app/Modules/CallEvent/Http/Controllers/CallEventQueryController.php',
+        __DIR__.'/app/Modules/CallEvent/Http/Controllers/CallEventController.php',
+        __DIR__.'/app/Http/Controllers/SwaggerController.php',
     ]);
 
     // Parallel processing
