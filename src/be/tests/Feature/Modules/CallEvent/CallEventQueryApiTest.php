@@ -26,7 +26,7 @@ class CallEventQueryApiTest extends TestCase
     private function mockEventPublisher(): void
     {
         $this->mock(EventPublisherInterface::class, function (MockInterface $mock) {
-            $mock->shouldReceive('publish')
+            $mock->expects('publish')
                 ->andReturnNull();
         });
     }
@@ -45,16 +45,13 @@ class CallEventQueryApiTest extends TestCase
             $basePayload['duration'] = 150;
         }
 
-        $createdAt = $overrides['created_at'] ?? time();
-        unset($overrides['created_at']);
-
         $payload = array_merge($basePayload, $overrides);
 
         return CallEventLog::create([
             'call_id' => $callId,
             'event_type' => $eventType,
             'payload' => $payload,
-            'created_at' => $createdAt,
+            'created_at' => time(),
         ]);
     }
 
@@ -107,7 +104,7 @@ class CallEventQueryApiTest extends TestCase
         $this->createCallEvent('CALL-2', 'call_started', ['caller_number' => '+994502222222']);
 
         $response = $this->withToken($this->validToken)
-            ->getJson('/api/v1/call-events?caller_number='.urlencode('+994501111111'));
+            ->getJson('/api/v1/call-events?caller_number=+994501111111');
 
         $response->assertStatus(200);
         $this->assertCount(1, $response->json('data'));
@@ -122,7 +119,7 @@ class CallEventQueryApiTest extends TestCase
         $this->createCallEvent('CALL-2', 'call_started', ['callee_number' => '+994552222222']);
 
         $response = $this->withToken($this->validToken)
-            ->getJson('/api/v1/call-events?callee_number='.urlencode('+994551111111'));
+            ->getJson('/api/v1/call-events?callee_number=+994551111111');
 
         $response->assertStatus(200);
         $this->assertCount(1, $response->json('data'));
@@ -154,7 +151,7 @@ class CallEventQueryApiTest extends TestCase
         $this->createCallEvent('CALL-NEW', 'call_started', ['created_at' => $now]);
 
         $response = $this->withToken($this->validToken)
-            ->getJson('/api/v1/call-events?date_from='.($now - 3600)); // Last hour
+            ->getJson('/api/v1/call-events?date_from=' . ($now - 3600)); // Last hour
 
         $response->assertStatus(200);
         $this->assertCount(1, $response->json('data'));
@@ -315,7 +312,7 @@ class CallEventQueryApiTest extends TestCase
         $this->createCallEvent('CALL-NEW', 'call_ended', ['created_at' => $now, 'duration' => 200]);
 
         $response = $this->withToken($this->validToken)
-            ->getJson('/api/v1/analytics/kpis?date_from='.($now - 3600));
+            ->getJson('/api/v1/analytics/kpis?date_from=' . ($now - 3600));
 
         $response->assertStatus(200);
         $this->assertEquals(1, $response->json('total_calls'));

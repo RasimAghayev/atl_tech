@@ -16,7 +16,8 @@ class CallEventQueryController extends Controller
 {
     public function __construct(
         private readonly CallEventQueryService $queryService
-    ) {}
+    ) {
+    }
 
     #[OA\Get(
         path: '/api/v1/call-events',
@@ -150,21 +151,7 @@ class CallEventQueryController extends Controller
         $query = CallEventQueryDTO::fromArray($request->validated());
         $paginator = $this->queryService->getPaginated($query);
 
-        return response()->json([
-            'data' => $paginator->items(),
-            'meta' => [
-                'current_page' => $paginator->currentPage(),
-                'per_page' => $paginator->perPage(),
-                'total' => $paginator->total(),
-                'last_page' => $paginator->lastPage(),
-            ],
-            'links' => [
-                'first' => $paginator->url(1),
-                'last' => $paginator->url($paginator->lastPage()),
-                'prev' => $paginator->currentPage() > 1 ? $paginator->url($paginator->currentPage() - 1) : null,
-                'next' => $paginator->currentPage() < $paginator->lastPage() ? $paginator->url($paginator->currentPage() + 1) : null,
-            ],
-        ], 200);
+        return response()->json($paginator->toArray(), 200);
     }
 
     #[OA\Get(
@@ -261,10 +248,7 @@ class CallEventQueryController extends Controller
         $dateFrom = $request->validated('date_from');
         $dateTo = $request->validated('date_to');
 
-        $kpis = $this->queryService->getKpis(
-            $dateFrom !== null ? (int) $dateFrom : null,
-            $dateTo !== null ? (int) $dateTo : null,
-        );
+        $kpis = $this->queryService->getKpis($dateFrom, $dateTo);
 
         return response()->json($kpis->toArray(), 200);
     }
