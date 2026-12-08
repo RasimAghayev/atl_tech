@@ -248,7 +248,10 @@ class CallEventQueryController extends Controller
         $dateFrom = $request->validated('date_from');
         $dateTo = $request->validated('date_to');
 
-        $kpis = $this->queryService->getKpis($dateFrom, $dateTo);
+        $kpis = $this->queryService->getKpis(
+            $dateFrom !== null ? (int) $dateFrom : null,
+            $dateTo !== null ? (int) $dateTo : null
+        );
 
         return response()->json($kpis->toArray(), 200);
     }

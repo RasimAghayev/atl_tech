@@ -93,7 +93,7 @@ final class PostgresCallEventRepository implements CallEventRepositoryInterface
         return CallEventLog::where('call_id', $callId)
             ->orderBy('created_at', 'asc')
             ->get()
-            ->toArray();
+            ->all();
     }
 
     public function getKpis(?int $dateFrom = null, ?int $dateTo = null): array
@@ -146,16 +146,21 @@ final class PostgresCallEventRepository implements CallEventRepositoryInterface
             $query->where('created_at', '<=', $dateTo);
         }
 
-        $results = $query->selectRaw('HOUR(FROM_UNIXTIME(created_at)) as hour, COUNT(DISTINCT call_id) as count')
-            ->groupBy('hour')
-            ->orderBy('hour')
-            ->get()
-            ->keyBy('hour')
-            ->toArray();
+        // Use database-agnostic approach: get all records and aggregate in PHP
+        // This avoids MySQL/PostgreSQL specific functions like HOUR(FROM_UNIXTIME())
+        $logs = $query->get(['call_id', 'created_at']);
 
-        $volume = [];
-        for ($h = 0; $h < 24; $h++) {
-            $volume[$h] = $results[$h]['count'] ?? 0;
+        $volume = array_fill(0, 24, 0);
+        $seenCalls = [];
+
+        foreach ($logs as $log) {
+            $hour = Carbon::createFromTimestamp($log->created_at)->hour;
+            $callId = $log->call_id;
+
+            if (!isset($seenCalls[$hour][$callId])) {
+                $seenCalls[$hour][$callId] = true;
+                $volume[$hour]++;
+            }
         }
 
         return $volume;
@@ -173,19 +178,23 @@ final class PostgresCallEventRepository implements CallEventRepositoryInterface
             $query->where('created_at', '<=', $dateTo);
         }
 
-        $results = $query->selectRaw('DAYOFWEEK(FROM_UNIXTIME(created_at)) as day, COUNT(DISTINCT call_id) as count')
-            ->groupBy('day')
-            ->orderBy('day')
-            ->get()
-            ->keyBy('day')
-            ->toArray();
+        // Use database-agnostic approach
+        $logs = $query->get(['call_id', 'created_at']);
 
-        // MySQL DAYOFWEEK: 1=Sunday, 7=Saturday. Convert to 0=Monday..6=Sunday
-        $volume = [];
-        for ($d = 0; $d < 7; $d++) {
-            $mysqlDay = $d + 2; // 0=Monday -> 2, 6=Sunday -> 1
-            if ($mysqlDay > 7) $mysqlDay = 1;
-            $volume[$d] = $results[$mysqlDay]['count'] ?? 0;
+        $volume = array_fill(0, 7, 0);
+        $seenCalls = [];
+
+        foreach ($logs as $log) {
+            // Carbon dayOfWeek: 0=Sunday, 1=Monday...6=Saturday
+            // Convert to 0=Monday...6=Sunday
+            $dayOfWeek = Carbon::createFromTimestamp($log->created_at)->dayOfWeek;
+            $dayIndex = $dayOfWeek === 0 ? 6 : $dayOfWeek - 1;
+            $callId = $log->call_id;
+
+            if (!isset($seenCalls[$dayIndex][$callId])) {
+                $seenCalls[$dayIndex][$callId] = true;
+                $volume[$dayIndex]++;
+            }
         }
 
         return $volume;

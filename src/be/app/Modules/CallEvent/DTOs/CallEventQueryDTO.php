@@ -31,12 +31,12 @@ final readonly class CallEventQueryDTO
             callerNumber: $data['caller_number'] ?? null,
             calleeNumber: $data['callee_number'] ?? null,
             eventType: $data['event_type'] ?? null,
-            dateFrom: $data['date_from'] ?? null,
-            dateTo: $data['date_to'] ?? null,
-            minDuration: $data['min_duration'] ?? null,
-            maxDuration: $data['max_duration'] ?? null,
-            perPage: $data['per_page'] ?? 20,
-            page: $data['page'] ?? 1,
+            dateFrom: isset($data['date_from']) ? (int) $data['date_from'] : null,
+            dateTo: isset($data['date_to']) ? (int) $data['date_to'] : null,
+            minDuration: isset($data['min_duration']) ? (int) $data['min_duration'] : null,
+            maxDuration: isset($data['max_duration']) ? (int) $data['max_duration'] : null,
+            perPage: isset($data['per_page']) ? (int) $data['per_page'] : 20,
+            page: isset($data['page']) ? (int) $data['page'] : 1,
             sortBy: $data['sort_by'] ?? 'created_at',
             sortOrder: $data['sort_order'] ?? 'desc'
         );
