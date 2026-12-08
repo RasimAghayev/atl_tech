@@ -1,5 +1,5 @@
 # Alpine Linux üzərində minimal Nginx serveri yaradılır
-FROM nginx:alpine
+FROM nginx:1.31-alpine
 
 LABEL maintainer="Rasim Aghayev <rasimaqayev@gmail.com>" \
       version="1.0" \

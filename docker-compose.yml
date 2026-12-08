@@ -186,7 +186,7 @@ services:
         max-file: "3"
 
   redis:
-    image: redis:8-alpine
+    image: redis:8.8.6-alpine
     container_name: redis_al
     restart: unless-stopped
     command: redis-server --appendonly yes --appendfsync everysec --save 20 1 --loglevel warning
@@ -218,7 +218,7 @@ services:
         max-file: "3"
 
   rabbitmq:
-    image: rabbitmq:4.4-management-alpine
+    image: rabbitmq:4.4.1-management-alpine
     container_name: rabbitmq_al
     restart: unless-stopped
     ports:

@@ -18,7 +18,7 @@ ARG PHP_VERSION=8.6
 # requires ext-sockets and the image previously lacked it — a latent bug that
 # would only surface the first time RabbitMQPublisher actually ran.)
 # ---------------------------------------------------------------------------
-FROM php:${PHP_VERSION}-fpm AS base
+FROM php:${PHP_VERSION}-fpm-alpine AS base
 
 # Extensions are installed ONE PER `docker-php-ext-install` call (cheap insurance
 # against the helper script's known aggregate-install-modules flakiness when batching
@@ -61,14 +61,15 @@ FROM php:${PHP_VERSION}-fpm AS base
 #    of ordering. Fix: don't install it; `server/php/custom.ini` already sets
 #    `opcache.enable`/tuning directives, which apply to the built-in opcache
 #    exactly the same as they would to an installed one.
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN apk add --no-cache \
         libpng-dev \
-        libpq-dev \
-        libonig-dev \
+        postgresql-dev \
+        oniguruma-dev \
         libxml2-dev \
         libzip-dev \
-        libfreetype6-dev \
-        libjpeg62-turbo-dev \
+        freetype-dev \
+        libjpeg-turbo-dev \
+        linux-headers \
     && docker-php-ext-install -j"$(nproc)" pdo_pgsql \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j"$(nproc)" gd \
@@ -78,7 +79,24 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && docker-php-ext-install -j"$(nproc)" bcmath \
     && docker-php-ext-install -j"$(nproc)" zip \
     && docker-php-ext-install -j"$(nproc)" sockets \
-    && apt-get clean && rm -rf /var/lib/apt/lists/*
+    && apk del --no-cache \
+        libpng-dev \
+        postgresql-dev \
+        oniguruma-dev \
+        libxml2-dev \
+        libzip-dev \
+        freetype-dev \
+        libjpeg-turbo-dev \
+        linux-headers \
+    && apk add --no-cache \
+        libpng \
+        libpq \
+        oniguruma \
+        libxml2 \
+        libzip \
+        freetype \
+        libjpeg-turbo \
+    && rm -rf /var/cache/apk/*
 
 COPY ./server/php/custom.ini /usr/local/etc/php/conf.d/custom.ini
 
@@ -96,8 +114,8 @@ FROM composer:2 AS composer_bin
 # ---------------------------------------------------------------------------
 FROM base AS deps
 USER root
-RUN apt-get update && apt-get install -y --no-install-recommends build-essential git unzip \
-    && apt-get clean && rm -rf /var/lib/apt/lists/*
+RUN apk add --no-cache build-base git unzip \
+    && rm -rf /var/cache/apk/*
 COPY --from=composer_bin /usr/bin/composer /usr/local/bin/composer
 COPY src/be/composer.json src/be/composer.lock ./
 RUN --mount=type=cache,target=/root/.composer/cache,sharing=locked \
@@ -137,8 +155,8 @@ RUN export APP_KEY="base64:$(php -r 'echo base64_encode(random_bytes(32));')" &&
 # ---------------------------------------------------------------------------
 FROM base AS deps-prod
 USER root
-RUN apt-get update && apt-get install -y --no-install-recommends unzip \
-    && apt-get clean && rm -rf /var/lib/apt/lists/*
+RUN apk add --no-cache unzip \
+    && rm -rf /var/cache/apk/*
 COPY --from=composer_bin /usr/bin/composer /usr/local/bin/composer
 COPY src/be/composer.json src/be/composer.lock ./
 RUN --mount=type=cache,target=/root/.composer/cache,sharing=locked \
