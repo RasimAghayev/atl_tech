@@ -1,0 +1,45 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    ":dependencyDashboard",
+    ":prHourlyLimit2"
+  ],
+  "baseBranches": ["preview"],
+  "targetBranch": "preview",
+  "branchPrefix": "renovate/",
+  "prCreation": "not-pending",
+  "schedule": ["every monday at 06:00 utc"],
+  "timezone": "UTC",
+  "labels": ["dependencies", "renovate"],
+  "commitMessagePrefix": "build(deps)",
+  "commitMessageAction": "upgrade",
+  "separateMajorMinor": false,
+  "major": {
+    "enabled": false
+  },
+  "minor": {
+    "enabled": true
+  },
+  "patch": {
+    "enabled": true
+  },
+  "packageRules": [
+    {
+      "matchPackagePatterns": ["*"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true,
+      "platformAutomerge": true
+    },
+    {
+      "matchDatasources": ["packagist"],
+      "matchPackageNames": ["laravel/framework"],
+      "allowedVersions": "^13.0"
+    }
+  ],
+  "postUpdateOptions": ["npmDedupe"],
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["every monday at 06:00 utc"]
+  }
+}
