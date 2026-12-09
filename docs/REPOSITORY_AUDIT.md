@@ -4,7 +4,7 @@
 
 ## 1. Executive summary
 - **Repository:** `atl_tech` (default branch `master`, worktree audited at `phase-3/audit-plan` from `origin/master` @ `a828809`, 2026-11-13 UTC). Canonical clone: `projects/repos/atl_tech`.
-- **Purpose:** Laravel 13 / PHP 8.6 REST API that ingests SIP call events (`POST /api/v1/call-events`), validates and persists them to PostgreSQL (`call_event_logs`), and publishes messages to RabbitMQ for downstream processing. (`README.md:1-8,56-97`, `src/be/app/Modules/CallEvent/*`)
+- **Purpose:** Laravel 12 / PHP 8.4 REST API that ingests SIP call events (`POST /api/v1/call-events`), validates and persists them to PostgreSQL (`call_event_logs`), and publishes messages to RabbitMQ for downstream processing. (`README.md:1-8,56-97`, `src/be/app/Modules/CallEvent/*`)
 - **Overall posture:** functional modular skeleton with DDD-shaped module boundaries and useful local tooling/docs, but **not production-ready**: committed/templated secret material flagged by gitleaks (rotation required), no CI/CD, limited automated tests, DB-vs-queue consistency gaps, several config/Docker hardening issues, and major dependency/version lag (see `projects/info/deps/atl_tech.md`).
 - **Audit limits:** No `make verify`/`phpunit`/`phpstan`/`pint` execution in this phase (PHP/Composer not on host PATH; no Docker verification run). Claims are static and evidence-backed.
 
@@ -32,9 +32,9 @@
 ### 2.3 Languages, frameworks, integrations
 | Category | Finding | Evidence |
 |---|---|---|
-| Language/runtime | PHP 8.6 | `src/be/composer.json:9-10`, `server/php/Dockerfile:2` |
-| Framework | Laravel 13.x | `src/be/composer.json:12`, `bootstrap/app.php` |
-| DB | PostgreSQL (pgsql driver/config, 19-alpine image build) | `config/database.php:87-100`, `server/postgres/Dockerfile:2`, `docker-compose.yml:94-141` |
+| Language/runtime | PHP 8.4 | `src/be/composer.json:9-10`, `server/php/Dockerfile:2` |
+| Framework | Laravel 12.41.x | `src/be/composer.json:12`, `bootstrap/app.php` |
+| DB | PostgreSQL (pgsql driver/config, 18.6-alpine image build) | `config/database.php:87-100`, `server/postgres/Dockerfile:2`, `docker-compose.yml:94-141` |
 | Broker | RabbitMQ (AMQP publish via php-amqplib v2) | `composer.json:15`, `app/Shared/Brokers/RabbitMQ/RabbitMQPublisher.php`, `docker-compose.yml:174-207` |
 | Cache | Redis 7 service; app cache/session drivers env-selectable | `docker-compose.yml:142-172`, `config/cache.php`, `config/session.php` |
 | Web server | Nginx Alpine reverse proxy to PHP-FPM | `server/nginx/Dockerfile`, `server/nginx/default.conf` |

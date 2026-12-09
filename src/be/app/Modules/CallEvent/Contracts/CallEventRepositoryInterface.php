@@ -6,22 +6,14 @@ namespace App\Modules\CallEvent\Contracts;
 
 use App\Modules\CallEvent\DTOs\CallEventDTO;
 use App\Modules\CallEvent\Models\CallEventLog;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 
 interface CallEventRepositoryInterface
 {
-    /**
-     * Idempotent on $idempotencyKey: a retried submission of the same event
-     * returns the already-existing row (check `wasRecentlyCreated` to tell
-     * the two cases apart) instead of creating a duplicate.
-     */
     public function create(CallEventDTO $dto, string $idempotencyKey): CallEventLog;
 
     public function findByCallId(string $callId): ?CallEventLog;
-
-    /** @return Collection<int, CallEventLog> newest first */
-    public function getHistory(string $callId): Collection;
 
     /**
      * Get paginated call events with filters.
@@ -45,6 +37,11 @@ interface CallEventRepositoryInterface
      * Get all events for a specific call_id (full call journey).
      */
     public function getByCallId(string $callId): array;
+
+    /**
+     * Get call event history for a call_id.
+     */
+    public function getHistory(string $callId): Collection;
 
     /**
      * Get KPI statistics.

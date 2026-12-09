@@ -21,24 +21,18 @@ final readonly class CallEventResponseDTO
         public ?int $duration = null
     ) {}
 
-    public static function fromModel(CallEventLog|array $log): self
+    public static function fromModel(CallEventLog $log): self
     {
-        $payload = $log['payload'] ?? [];
-        $createdAt = $log['created_at'];
-        $eventType = $log['event_type'];
+        $payload = $log->payload ?? [];
 
         return new self(
-            id: (int) $log['id'],
-            callId: (string) $log['call_id'],
+            id: $log->id,
+            callId: $log->call_id,
             callerNumber: $payload['caller_number'] ?? '',
             calleeNumber: $payload['callee_number'] ?? '',
-            eventType: $eventType instanceof CallEventTypeEnum
-                ? $eventType
-                : CallEventTypeEnum::from($eventType),
+            eventType: $log->event_type,
             timestamp: Carbon::parse($payload['timestamp']),
-            createdAt: $createdAt instanceof Carbon
-                ? $createdAt
-                : Carbon::createFromTimestamp((int) $createdAt),
+            createdAt: Carbon::createFromTimestamp($log->created_at),
             duration: $payload['duration'] ?? null
         );
     }

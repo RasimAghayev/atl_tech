@@ -7,37 +7,27 @@ namespace App\Modules\CallEvent\Repositories;
 use App\Modules\CallEvent\Contracts\CallEventRepositoryInterface;
 use App\Modules\CallEvent\DTOs\CallEventDTO;
 use App\Modules\CallEvent\Models\CallEventLog;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
+use Illuminate\Database\Eloquent\Collection;
 
 final class PostgresCallEventRepository implements CallEventRepositoryInterface
 {
     public function create(CallEventDTO $dto, string $idempotencyKey): CallEventLog
     {
-        return CallEventLog::firstOrCreate(
-            ['idempotency_key' => $idempotencyKey],
-            [
-                'call_id' => $dto->callId,
-                'event_type' => $dto->eventType,
-                'payload' => $dto->toArray(),
-                'idempotency_key' => $idempotencyKey,
-            ]
-        );
+        return CallEventLog::create([
+            'call_id' => $dto->callId,
+            'event_type' => $dto->eventType,
+            'payload' => $dto->toArray(),
+            'idempotency_key' => $idempotencyKey,
+        ]);
     }
 
     public function findByCallId(string $callId): ?CallEventLog
     {
         return CallEventLog::where('call_id', $callId)
-            ->latest('created_at')
+            ->latest('created_time')
             ->first();
-    }
-
-    public function getHistory(string $callId): Collection
-    {
-        return CallEventLog::where('call_id', $callId)
-            ->orderByDesc('created_at')
-            ->get();
     }
 
     public function getPaginated(
@@ -57,18 +47,15 @@ final class PostgresCallEventRepository implements CallEventRepositoryInterface
         $query = CallEventLog::query();
 
         if ($callId !== null) {
-            // Escape LIKE metacharacters so user input cannot inject wildcards
-            // (% / _) and broaden the match beyond the intended call_id.
-            $escaped = addcslashes($callId, '%_\\');
-            $query->where('call_id', 'like', "%{$escaped}%");
+            $query->where('call_id', 'like', "%{$callId}%");
         }
 
         if ($callerNumber !== null) {
-            $query->where('payload->caller_number', $callerNumber);
+            $query->whereRaw("payload->>'caller_number' = ?", [$callerNumber]);
         }
 
         if ($calleeNumber !== null) {
-            $query->where('payload->callee_number', $calleeNumber);
+            $query->whereRaw("payload->>'callee_number' = ?", [$calleeNumber]);
         }
 
         if ($eventType !== null) {
@@ -83,6 +70,14 @@ final class PostgresCallEventRepository implements CallEventRepositoryInterface
             $query->where('created_at', '<=', $dateTo);
         }
 
+        if ($minDuration !== null) {
+            $query->whereRaw("(payload->>'duration')::int >= ?", [$minDuration]);
+        }
+
+        if ($maxDuration !== null) {
+            $query->whereRaw("(payload->>'duration')::int <= ?", [$maxDuration]);
+        }
+
         $allowedSortColumns = ['created_at', 'call_id', 'event_type'];
         if (!in_array($sortBy, $allowedSortColumns)) {
             $sortBy = 'created_at';
@@ -90,42 +85,8 @@ final class PostgresCallEventRepository implements CallEventRepositoryInterface
 
         $sortOrder = strtolower($sortOrder) === 'asc' ? 'asc' : 'desc';
 
-        $query->orderBy($sortBy, $sortOrder);
-
-        // Duration lives in the payload JSON; filter in PHP to stay portable
-        // across sqlite/pgsql/mysql (no portable numeric JSON comparison).
-        if ($minDuration === null && $maxDuration === null) {
-            return $query->paginate($perPage, ['*'], 'page', $page);
-        }
-
-        $records = $query->get()
-            ->filter(static function (CallEventLog $log) use ($minDuration, $maxDuration): bool {
-                $duration = $log->payload['duration'] ?? null;
-                if ($duration === null) {
-                    return false;
-                }
-                if ($minDuration !== null && $duration < $minDuration) {
-                    return false;
-                }
-                if ($maxDuration !== null && $duration > $maxDuration) {
-                    return false;
-                }
-
-                return true;
-            })
-            ->values();
-
-        $page = max(1, $page);
-        $perPage = max(1, $perPage);
-        $items = $records->forPage($page - 1, $perPage)->values();
-
-        return new LengthAwarePaginator(
-            $items,
-            $records->count(),
-            $perPage,
-            $page,
-            ['path' => request()->url(), 'query' => request()->query()],
-        );
+        return $query->orderBy($sortBy, $sortOrder)
+            ->paginate($perPage, ['*'], 'page', $page);
     }
 
     public function getByCallId(string $callId): array
@@ -133,7 +94,14 @@ final class PostgresCallEventRepository implements CallEventRepositoryInterface
         return CallEventLog::where('call_id', $callId)
             ->orderBy('created_at', 'asc')
             ->get()
-            ->toArray();
+            ->all();
+    }
+
+    public function getHistory(string $callId): Collection
+    {
+        return CallEventLog::where('call_id', $callId)
+            ->orderBy('created_at', 'desc')
+            ->get();
     }
 
     public function getKpis(?int $dateFrom = null, ?int $dateTo = null): array
@@ -186,16 +154,19 @@ final class PostgresCallEventRepository implements CallEventRepositoryInterface
             $query->where('created_at', '<=', $dateTo);
         }
 
-        $rows = $query->get(['call_id', 'created_at']);
+        // Use database-agnostic approach: get all records and aggregate in PHP
+        // This avoids MySQL/PostgreSQL specific functions like HOUR(FROM_UNIXTIME())
+        $logs = $query->get(['call_id', 'created_at']);
 
-        // Group in PHP (cross-DB: avoids MySQL-only FROM_UNIXTIME/HOUR).
         $volume = array_fill(0, 24, 0);
-        $seen = [];
-        foreach ($rows as $row) {
-            $hour = (int) Carbon::parse($row->created_at)->format('H');
-            $key = $hour.'|'.$row->call_id;
-            if (! isset($seen[$key])) {
-                $seen[$key] = true;
+        $seenCalls = [];
+
+        foreach ($logs as $log) {
+            $hour = Carbon::createFromTimestamp($log->created_at)->hour;
+            $callId = $log->call_id;
+
+            if (!isset($seenCalls[$hour][$callId])) {
+                $seenCalls[$hour][$callId] = true;
                 $volume[$hour]++;
             }
         }
@@ -215,18 +186,22 @@ final class PostgresCallEventRepository implements CallEventRepositoryInterface
             $query->where('created_at', '<=', $dateTo);
         }
 
-        $rows = $query->get(['call_id', 'created_at']);
+        // Use database-agnostic approach
+        $logs = $query->get(['call_id', 'created_at']);
 
-        // Group in PHP (cross-DB: avoids MySQL-only DAYOFWEEK/FROM_UNIXTIME).
-        // dayOfWeekIso: 1=Monday..7=Sunday -> 0=Monday..6=Sunday.
         $volume = array_fill(0, 7, 0);
-        $seen = [];
-        foreach ($rows as $row) {
-            $day = ((int) Carbon::parse($row->created_at)->dayOfWeekIso) - 1;
-            $key = $day.'|'.$row->call_id;
-            if (! isset($seen[$key])) {
-                $seen[$key] = true;
-                $volume[$day]++;
+        $seenCalls = [];
+
+        foreach ($logs as $log) {
+            // Carbon dayOfWeek: 0=Sunday, 1=Monday...6=Saturday
+            // Convert to 0=Monday...6=Sunday
+            $dayOfWeek = Carbon::createFromTimestamp($log->created_at)->dayOfWeek;
+            $dayIndex = $dayOfWeek === 0 ? 6 : $dayOfWeek - 1;
+            $callId = $log->call_id;
+
+            if (!isset($seenCalls[$dayIndex][$callId])) {
+                $seenCalls[$dayIndex][$callId] = true;
+                $volume[$dayIndex]++;
             }
         }
 
