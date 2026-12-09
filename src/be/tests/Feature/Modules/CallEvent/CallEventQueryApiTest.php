@@ -7,6 +7,7 @@ namespace Tests\Feature\Modules\CallEvent;
 use App\Modules\CallEvent\Models\CallEventLog;
 use App\Shared\Contracts\EventPublisherInterface;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Mockery\MockInterface;
 use Tests\TestCase;
 
@@ -21,6 +22,18 @@ class CallEventQueryApiTest extends TestCase
         parent::setUp();
 
         config(['call-event.api_token' => $this->validToken]);
+    }
+
+    /**
+     * Skip tests that require PostgreSQL-specific features when running on SQLite.
+     * These tests use MySQL/PostgreSQL functions (FROM_UNIXTIME, HOUR, DAYOFWEEK)
+     * and JSON comparison operators that don't exist in SQLite.
+     */
+    protected function requiresPostgres(): void
+    {
+        if (DB::connection()->getDriverName() !== 'pgsql') {
+            $this->markTestSkipped('Requires PostgreSQL — run via make test-integration.');
+        }
     }
 
     private function mockEventPublisher(): void
@@ -160,6 +173,7 @@ class CallEventQueryApiTest extends TestCase
 
     public function test_can_filter_by_duration_range(): void
     {
+        $this->requiresPostgres();
         $this->mockEventPublisher();
 
         $this->createCallEvent('CALL-SHORT', 'call_ended', ['duration' => 30]);
@@ -257,6 +271,7 @@ class CallEventQueryApiTest extends TestCase
 
     public function test_can_get_analytics_kpis(): void
     {
+        $this->requiresPostgres();
         $this->mockEventPublisher();
 
         // Create test data
@@ -300,6 +315,7 @@ class CallEventQueryApiTest extends TestCase
 
     public function test_can_filter_kpis_by_date_range(): void
     {
+        $this->requiresPostgres();
         $this->mockEventPublisher();
 
         $now = time();
