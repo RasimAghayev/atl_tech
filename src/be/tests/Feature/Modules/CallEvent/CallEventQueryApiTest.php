@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace Tests\Feature\Modules\CallEvent;
 
 use App\Modules\CallEvent\Models\CallEventLog;
-use App\Shared\Contracts\EventPublisherInterface;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Mockery\MockInterface;
 use Tests\TestCase;
 
 class CallEventQueryApiTest extends TestCase
@@ -38,10 +36,10 @@ class CallEventQueryApiTest extends TestCase
 
     private function mockEventPublisher(): void
     {
-        $this->mock(EventPublisherInterface::class, function (MockInterface $mock) {
-            $mock->expects('publish')
-                ->andReturnNull();
-        });
+        // Outbox pattern: events are published via outbox, not directly
+        // $this->mock(EventPublisherInterface::class, function (MockInterface $mock) {
+        //     $mock->expects('publish')->andReturnNull();
+        // });
     }
 
     private function createCallEvent(string $callId, string $eventType, array $overrides = []): CallEventLog
