@@ -8,14 +8,13 @@ use App\Modules\CallEvent\Contracts\CallEventRepositoryInterface;
 use App\Modules\CallEvent\DTOs\CallEventQueryDTO;
 use App\Modules\CallEvent\DTOs\CallEventResponseDTO;
 use App\Modules\CallEvent\DTOs\KpiResponseDTO;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 final class CallEventQueryService
 {
     public function __construct(
         private readonly CallEventRepositoryInterface $repository
-    ) {
-    }
+    ) {}
 
     public function getPaginated(CallEventQueryDTO $query): LengthAwarePaginator
     {
@@ -34,9 +33,7 @@ final class CallEventQueryService
             sortOrder: $query->sortOrder
         );
 
-        $paginator->getCollection()->transform(fn ($log) => CallEventResponseDTO::fromModel($log)->toArray());
-
-        return $paginator;
+        return $paginator->through(fn ($log) => CallEventResponseDTO::fromModel($log)->toArray());
     }
 
     public function getByCallId(string $callId): array

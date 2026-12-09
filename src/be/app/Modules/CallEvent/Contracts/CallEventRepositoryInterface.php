@@ -6,11 +6,12 @@ namespace App\Modules\CallEvent\Contracts;
 
 use App\Modules\CallEvent\DTOs\CallEventDTO;
 use App\Modules\CallEvent\Models\CallEventLog;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 
 interface CallEventRepositoryInterface
 {
-    public function create(CallEventDTO $dto): CallEventLog;
+    public function create(CallEventDTO $dto, string $idempotencyKey): CallEventLog;
 
     public function findByCallId(string $callId): ?CallEventLog;
 
@@ -36,6 +37,11 @@ interface CallEventRepositoryInterface
      * Get all events for a specific call_id (full call journey).
      */
     public function getByCallId(string $callId): array;
+
+    /**
+     * Get call event history for a call_id.
+     */
+    public function getHistory(string $callId): Collection;
 
     /**
      * Get KPI statistics.

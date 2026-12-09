@@ -7,18 +7,19 @@ namespace App\Modules\CallEvent\Repositories;
 use App\Modules\CallEvent\Contracts\CallEventRepositoryInterface;
 use App\Modules\CallEvent\DTOs\CallEventDTO;
 use App\Modules\CallEvent\Models\CallEventLog;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
+use Illuminate\Database\Eloquent\Collection;
 
 final class PostgresCallEventRepository implements CallEventRepositoryInterface
 {
-    public function create(CallEventDTO $dto): CallEventLog
+    public function create(CallEventDTO $dto, string $idempotencyKey): CallEventLog
     {
         return CallEventLog::create([
             'call_id' => $dto->callId,
             'event_type' => $dto->eventType,
             'payload' => $dto->toArray(),
+            'idempotency_key' => $idempotencyKey,
         ]);
     }
 
@@ -70,11 +71,11 @@ final class PostgresCallEventRepository implements CallEventRepositoryInterface
         }
 
         if ($minDuration !== null) {
-            $query->whereJsonContains('payload->duration', '>=', $minDuration);
+            $query->whereJsonContains('payload->duration', '>=', (string) $minDuration);
         }
 
         if ($maxDuration !== null) {
-            $query->whereJsonContains('payload->duration', '<=', $maxDuration);
+            $query->whereJsonContains('payload->duration', '<=', (string) $maxDuration);
         }
 
         $allowedSortColumns = ['created_at', 'call_id', 'event_type'];
@@ -94,6 +95,13 @@ final class PostgresCallEventRepository implements CallEventRepositoryInterface
             ->orderBy('created_at', 'asc')
             ->get()
             ->all();
+    }
+
+    public function getHistory(string $callId): Collection
+    {
+        return CallEventLog::where('call_id', $callId)
+            ->orderBy('created_at', 'desc')
+            ->get();
     }
 
     public function getKpis(?int $dateFrom = null, ?int $dateTo = null): array

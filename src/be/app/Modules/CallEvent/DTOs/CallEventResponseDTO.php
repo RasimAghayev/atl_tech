@@ -19,8 +19,7 @@ final readonly class CallEventResponseDTO
         public Carbon $timestamp,
         public Carbon $createdAt,
         public ?int $duration = null
-    ) {
-    }
+    ) {}
 
     public static function fromModel(CallEventLog $log): self
     {
@@ -31,11 +30,9 @@ final readonly class CallEventResponseDTO
             callId: $log->call_id,
             callerNumber: $payload['caller_number'] ?? '',
             calleeNumber: $payload['callee_number'] ?? '',
-            eventType: $log->event_type instanceof CallEventTypeEnum
-                ? $log->event_type
-                : CallEventTypeEnum::from($log->event_type),
+            eventType: $log->event_type,
             timestamp: Carbon::parse($payload['timestamp']),
-            createdAt: is_int($log->created_at) ? Carbon::createFromTimestamp($log->created_at) : Carbon::createFromTimestamp($log->created_at->timestamp),
+            createdAt: Carbon::createFromTimestamp($log->created_at),
             duration: $payload['duration'] ?? null
         );
     }
