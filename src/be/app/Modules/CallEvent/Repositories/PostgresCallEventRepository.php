@@ -71,11 +71,11 @@ final class PostgresCallEventRepository implements CallEventRepositoryInterface
         }
 
         if ($minDuration !== null) {
-            $query->whereJsonContains('payload->duration', '>=', (string) $minDuration);
+            $query->whereRaw("(payload->>'duration')::int >= ?", [$minDuration]);
         }
 
         if ($maxDuration !== null) {
-            $query->whereJsonContains('payload->duration', '<=', (string) $maxDuration);
+            $query->whereRaw("(payload->>'duration')::int <= ?", [$maxDuration]);
         }
 
         $allowedSortColumns = ['created_at', 'call_id', 'event_type'];

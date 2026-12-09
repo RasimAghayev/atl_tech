@@ -60,12 +60,18 @@ class CallEventQueryApiTest extends TestCase
 
         $payload = array_merge($basePayload, $overrides);
 
-        return CallEventLog::create([
+        // Extract model attributes from overrides (created_at, etc.)
+        $modelAttributes = [];
+        if (isset($overrides['created_at'])) {
+            $modelAttributes['created_at'] = $overrides['created_at'];
+        }
+
+        return CallEventLog::create(array_merge([
             'call_id' => $callId,
             'event_type' => $eventType,
             'payload' => $payload,
             'created_at' => time(),
-        ]);
+        ], $modelAttributes));
     }
 
     // --- GET /api/v1/call-events (list with filters) ---
@@ -170,7 +176,7 @@ class CallEventQueryApiTest extends TestCase
         $this->createCallEvent('CALL-NEW', 'call_started', ['created_at' => $now]);
 
         $response = $this->withToken($this->validToken)
-            ->getJson('/api/v1/call-events?date_from=' . ($now - 3600)); // Last hour
+            ->getJson('/api/v1/call-events?date_from='.($now - 3600)); // Last hour
 
         $response->assertStatus(200);
         $this->assertCount(1, $response->json('data'));
@@ -336,7 +342,7 @@ class CallEventQueryApiTest extends TestCase
         $this->createCallEvent('CALL-NEW', 'call_ended', ['created_at' => $now, 'duration' => 200]);
 
         $response = $this->withToken($this->validToken)
-            ->getJson('/api/v1/analytics/kpis?date_from=' . ($now - 3600));
+            ->getJson('/api/v1/analytics/kpis?date_from='.($now - 3600));
 
         $response->assertStatus(200);
         $this->assertEquals(1, $response->json('total_calls'));
