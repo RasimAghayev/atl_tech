@@ -33,9 +33,7 @@ final class CallEventQueryService
             sortOrder: $query->sortOrder
         );
 
-        $paginator->getCollection()->transform(fn ($log) => CallEventResponseDTO::fromModel($log)->toArray());
-
-        return $paginator;
+        return $paginator->through(fn ($log) => CallEventResponseDTO::fromModel($log)->toArray());
     }
 
     public function getByCallId(string $callId): array

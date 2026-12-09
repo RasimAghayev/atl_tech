@@ -36,8 +36,8 @@
 ### Phase 6 — Upgrade to latest (`upgrader`)
 - **Applies:** Yes (high impact).
 - **Plan (ordered, registry-checked at execution time):**
-  1. **Runtime/base images:** align PHP 8.6.x patch and container base digests/tags; PostgreSQL/Redis/RabbitMQ/Nginx image currency policy.
-  2. **Backend framework/ecosystem:** Laravel 13 and compatible first-party packages (`sanctum`, `tinker`, `l5-swagger`, JWT package decisions); breaking changes migrated.
+  1. **Runtime/base images:** align PHP 8.4.x patch and container base digests/tags; PostgreSQL/Redis/RabbitMQ/Nginx image currency policy.
+  2. **Backend framework/ecosystem:** Laravel 12→13 and compatible first-party packages (`sanctum`, `tinker`, `l5-swagger`, JWT package decisions), migrate breaking changes.
   3. **Messaging client:** `php-amqplib` 2→3 API migration with verification.
   4. **Dev/test tooling:** PHPUnit 12→13 and aligned PHPStan/Larastan/Rector/Pint/PHPCS/plugin ecosystem.
   5. **Frontend toolchain (scoped):** introduce npm lockfile; evaluate/upgrade Vite 6→8, Tailwind 3→4, `laravel-vite-plugin` compatibility (or remove if proven unused in Phase 7 with evidence).
