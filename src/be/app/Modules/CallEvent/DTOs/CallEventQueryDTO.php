@@ -21,8 +21,7 @@ final readonly class CallEventQueryDTO
         public int $page = 1,
         public string $sortBy = 'created_at',
         public string $sortOrder = 'desc'
-    ) {
-    }
+    ) {}
 
     public static function fromArray(array $data): self
     {

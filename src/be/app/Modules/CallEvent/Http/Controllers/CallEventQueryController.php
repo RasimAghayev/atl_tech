@@ -16,8 +16,7 @@ class CallEventQueryController extends Controller
 {
     public function __construct(
         private readonly CallEventQueryService $queryService
-    ) {
-    }
+    ) {}
 
     #[OA\Get(
         path: '/api/v1/call-events',
