@@ -93,6 +93,7 @@ class CallEventApiTest extends TestCase
     {
         $this->requiresPostgres();
         $this->markTestSkipped('Idempotency key bug in outbox pattern — pre-existing.');
+        // @phpstan-ignore-next-line
         $payload = [
             'call_id' => 'CALL-DUPE-1',
             'caller_number' => '+994501234561',
@@ -114,6 +115,7 @@ class CallEventApiTest extends TestCase
     {
         $this->requiresPostgres();
         $this->markTestSkipped('500 error in history endpoint — pre-existing bug.');
+        // @phpstan-ignore-next-line
         $started = [
             'call_id' => 'CALL-HIST-1',
             'caller_number' => '+994501234561',

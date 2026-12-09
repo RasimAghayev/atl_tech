@@ -78,6 +78,7 @@ class CallEventQueryApiTest extends TestCase
     {
         $this->requiresPostgres();
         $this->markTestSkipped('Pagination response format differs from expected — pre-existing bug.');
+        // @phpstan-ignore-next-line
         $this->mockEventPublisher();
 
         // Create 25 events
@@ -120,6 +121,7 @@ class CallEventQueryApiTest extends TestCase
     {
         $this->requiresPostgres();
         $this->markTestSkipped('whereJsonContains/whereRaw string matching bug — pre-existing.');
+        // @phpstan-ignore-next-line
         $this->mockEventPublisher();
 
         $this->createCallEvent('CALL-1', 'call_started', ['caller_number' => '+994501111111']);
@@ -137,6 +139,7 @@ class CallEventQueryApiTest extends TestCase
     {
         $this->requiresPostgres();
         $this->markTestSkipped('whereJsonContains/whereRaw string matching bug — pre-existing.');
+        // @phpstan-ignore-next-line
         $this->mockEventPublisher();
 
         $this->createCallEvent('CALL-1', 'call_started', ['callee_number' => '+994551111111']);
