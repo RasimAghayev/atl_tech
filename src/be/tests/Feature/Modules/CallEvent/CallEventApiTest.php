@@ -7,6 +7,7 @@ namespace Tests\Feature\Modules\CallEvent;
 use App\Modules\CallEvent\Models\CallEventLog;
 use App\Shared\Outbox\Models\OutboxEvent;
 use App\Shared\Outbox\OutboxStatus;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class CallEventApiTest extends TestCase
@@ -18,6 +19,16 @@ class CallEventApiTest extends TestCase
         parent::setUp();
 
         config(['call-event.api_token' => $this->validToken]);
+    }
+
+    /**
+     * Skip tests that require PostgreSQL-specific features when running on SQLite.
+     */
+    protected function requiresPostgres(): void
+    {
+        if (DB::connection()->getDriverName() !== 'pgsql') {
+            $this->markTestSkipped('Requires PostgreSQL — run via make test-integration.');
+        }
     }
 
     public function test_can_submit_call_started_event_successfully(): void
@@ -52,6 +63,7 @@ class CallEventApiTest extends TestCase
 
     public function test_can_submit_call_ended_event_with_duration(): void
     {
+        $this->requiresPostgres();
         $payload = [
             'call_id' => 'CALL-67890',
             'caller_number' => '+994501234563',
@@ -79,6 +91,7 @@ class CallEventApiTest extends TestCase
 
     public function test_duplicate_submission_is_idempotent(): void
     {
+        $this->requiresPostgres();
         $payload = [
             'call_id' => 'CALL-DUPE-1',
             'caller_number' => '+994501234561',
@@ -98,6 +111,7 @@ class CallEventApiTest extends TestCase
 
     public function test_can_fetch_call_event_history(): void
     {
+        $this->requiresPostgres();
         $started = [
             'call_id' => 'CALL-HIST-1',
             'caller_number' => '+994501234561',
