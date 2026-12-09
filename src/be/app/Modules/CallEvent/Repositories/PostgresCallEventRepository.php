@@ -51,11 +51,11 @@ final class PostgresCallEventRepository implements CallEventRepositoryInterface
         }
 
         if ($callerNumber !== null) {
-            $query->whereJsonContains('payload->caller_number', $callerNumber);
+            $query->whereRaw("payload->>'caller_number' = ?", [$callerNumber]);
         }
 
         if ($calleeNumber !== null) {
-            $query->whereJsonContains('payload->callee_number', $calleeNumber);
+            $query->whereRaw("payload->>'callee_number' = ?", [$calleeNumber]);
         }
 
         if ($eventType !== null) {
