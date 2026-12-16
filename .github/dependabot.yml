@@ -4,6 +4,7 @@ updates:
   # PHP dependencies (Composer)
   - package-ecosystem: "composer"
     directory: "/src/be"
+    cooldown: { default-days: 7 }
     schedule:
       interval: "weekly"
       day: "monday"
@@ -21,6 +22,7 @@ updates:
   # JavaScript/TypeScript dependencies (npm)
   - package-ecosystem: "npm"
     directory: "/src/be"
+    cooldown: { default-days: 7 }
     schedule:
       interval: "weekly"
       day: "monday"
@@ -38,6 +40,7 @@ updates:
   # Docker base images
   - package-ecosystem: "docker"
     directory: "/"
+    cooldown: { default-days: 7 }
     schedule:
       interval: "weekly"
       day: "monday"
@@ -55,6 +58,7 @@ updates:
   # GitHub Actions
   - package-ecosystem: "github-actions"
     directory: "/"
+    cooldown: { default-days: 7 }
     schedule:
       interval: "weekly"
       day: "monday"
