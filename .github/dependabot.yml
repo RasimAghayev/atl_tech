@@ -1,4 +1,4 @@
-# Dependabot configuration - targets preview branch per CLAUDE.md standing decision 5
+# Dependabot configuration - every ecosystem targets the preview branch (test -> preview -> main)
 version: 2
 updates:
   # PHP dependencies (Composer)
@@ -9,6 +9,7 @@ updates:
       day: "monday"
       time: "06:00"
       timezone: "UTC"
+    cooldown: { default-days: 7 }
     target-branch: "preview"
     commit-message:
       prefix: "build(deps)"
@@ -26,6 +27,7 @@ updates:
       day: "monday"
       time: "06:00"
       timezone: "UTC"
+    cooldown: { default-days: 7 }
     target-branch: "preview"
     commit-message:
       prefix: "build(deps)"
@@ -43,6 +45,7 @@ updates:
       day: "monday"
       time: "06:00"
       timezone: "UTC"
+    cooldown: { default-days: 7 }
     target-branch: "preview"
     commit-message:
       prefix: "build(deps)"
@@ -60,6 +63,7 @@ updates:
       day: "monday"
       time: "06:00"
       timezone: "UTC"
+    cooldown: { default-days: 7 }
     target-branch: "preview"
     commit-message:
       prefix: "ci(deps)"
