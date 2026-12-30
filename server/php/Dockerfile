@@ -61,7 +61,7 @@ FROM php:${PHP_VERSION}-fpm AS base
 #    of ordering. Fix: don't install it; `server/php/custom.ini` already sets
 #    `opcache.enable`/tuning directives, which apply to the built-in opcache
 #    exactly the same as they would to an installed one.
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && apt-get install -y --no-install-recommends \
         libpng-dev \
         libpq-dev \
         libonig-dev \
@@ -96,7 +96,7 @@ FROM composer:2 AS composer_bin
 # ---------------------------------------------------------------------------
 FROM base AS deps
 USER root
-RUN apt-get update && apt-get install -y --no-install-recommends build-essential git unzip \
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && apt-get install -y --no-install-recommends build-essential git unzip \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 COPY --from=composer_bin /usr/bin/composer /usr/local/bin/composer
 COPY src/be/composer.json src/be/composer.lock ./
@@ -137,7 +137,7 @@ RUN export APP_KEY="base64:$(php -r 'echo base64_encode(random_bytes(32));')" &&
 # ---------------------------------------------------------------------------
 FROM base AS deps-prod
 USER root
-RUN apt-get update && apt-get install -y --no-install-recommends unzip \
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && apt-get install -y --no-install-recommends unzip \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 COPY --from=composer_bin /usr/bin/composer /usr/local/bin/composer
 COPY src/be/composer.json src/be/composer.lock ./
